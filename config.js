@@ -1,5 +1,5 @@
 const SITE_CONFIG = {
-  // 1. Your GitHub repo details for pulling Polaroids from Our-Map
+  // 1. Your GitHub repo details for pulling film prints from Our-Map
   github: {
     username: "sidologia", // e.g., "siraje-idrissi"
     repo: "Our-Map",
@@ -8,12 +8,33 @@ const SITE_CONFIG = {
   },
 
   // 2. Hand-pick the exact photos from Our-Map/photos/ you want on the roadmap.
-  // Dates are read automatically from photo EXIF metadata (fallbackDate is only used if missing).
+  // Dates are read automatically from EXIF metadata (fallbackDate is only used if missing).
+  // "backNote" appears on the reverse side when she spins the print around.
   selectedPhotos: [
-    { file: "IMG_001.jpg", caption: "Where it all started", fallbackDate: "2026-09-26" },
-    { file: "IMG_014.jpg", caption: "", fallbackDate: "2026-10-12" },
-    { file: "IMG_029.heic", caption: "Tangier afternoons", fallbackDate: "2026-11-05" },
-    { file: "IMG_042.jpg", caption: "December 6", fallbackDate: "2026-12-06" }
+    {
+      file: "IMG_001.jpg",
+      caption: "Where it all started",
+      backNote: "September 26 in Tangier — the first day everything changed.",
+      fallbackDate: "2026-09-26"
+    },
+    {
+      file: "IMG_014.jpg",
+      caption: "October evenings",
+      backNote: "Still one of my favorite frames of us.",
+      fallbackDate: "2026-10-12"
+    },
+    {
+      file: "IMG_029.heic",
+      caption: "Tangier afternoons",
+      backNote: "One of those afternoons I never wanted to end.",
+      fallbackDate: "2026-11-05"
+    },
+    {
+      file: "IMG_042.jpg",
+      caption: "December 6",
+      backNote: "A birthday memory I'll keep forever.",
+      fallbackDate: "2026-12-06"
+    }
   ],
 
   // 3. Midnight Unlock Time (Morocco Time = UTC+1)
@@ -67,7 +88,7 @@ const SITE_CONFIG = {
   letterSection: {
     title: "A Letter for 2027",
     // Set to true if she can also read the letter on screen, or false if it's purely physical
-    showDigitalLetter: true,
+    showDigitalLetter: false,
     letterText: `Dear Aya,\n\nSince September 26, these past few months have been my favorite chapter...\n\n(Write your full New Year's Eve letter here)\n\nHappy New Year, my love.`,
     postLetterPrompt: "Once you've finished reading the letter, enter the keycode from it:",
     keycode: "FOREVER2027",

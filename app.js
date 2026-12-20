@@ -151,21 +151,175 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
         </div>
       `;
-      card.querySelector(".film-print").addEventListener("click", () => openPhotoZoom(photo));
+
+      const printEl = card.querySelector(".film-print");
+      printEl.addEventListener("click", () => openPhotoZoom(photo, frameNum, card, printEl));
       timeline.appendChild(card);
       scrollObserver.observe(card);
     });
   }
 
-  function openPhotoZoom(photo) {
+  // --- 2B. FOCUS ANIMATION + 3D HOLD & SPIN CONTROLLER ---
+  const photoModal = document.getElementById("photo-modal");
+  const stage3d = document.getElementById("film-3d-stage");
+  const card3d = document.getElementById("film-3d-card");
+  const timelineEl = document.getElementById("polaroid-timeline");
+
+  let rotY = 0;
+  let rotX = 0;
+  let isHolding = false;
+  let hasDragged = false;
+  let startPointerX = 0;
+  let startPointerY = 0;
+  let startRotY = 0;
+  let holdTimer = null;
+  let turntableRaf = null;
+  let activeTimelineItem = null;
+  let activePrintEl = null;
+
+  function applyCardTransform(smooth = false) {
+    card3d.style.transition = smooth
+      ? "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)"
+      : "none";
+    card3d.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  }
+
+  function openPhotoZoom(photo, frameNum, itemEl, printEl) {
+    // 1. Highlight clicked print and dim surroundings briefly before focusing
+    activeTimelineItem = itemEl;
+    activePrintEl = printEl;
+    timelineEl.classList.add("has-focused");
+    itemEl.classList.add("is-selected-item");
+    printEl.classList.add("is-launching");
+
+    // 2. Capture exact origin coordinates so the 3D print flies in from this spot
+    const rect = printEl.getBoundingClientRect();
+    const originX = rect.left + rect.width / 2 - window.innerWidth / 2;
+    const originY = rect.top + rect.height / 2 - window.innerHeight / 2;
+    const originScale = Math.min(rect.width / 420, 0.82);
+
+    // 3. Populate front & back faces
     document.getElementById("zoom-img").src = photo.displayUrl;
     document.getElementById("zoom-date").textContent = photo.formattedDate;
     document.getElementById("zoom-caption").textContent = photo.caption || "";
-    document.getElementById("photo-modal").classList.remove("hidden");
+    document.getElementById("zoom-frame-label").textContent = `ARCHIVE • ${frameNum}`;
+
+    document.getElementById("zoom-back-date").textContent = photo.formattedDate;
+    document.getElementById("zoom-back-frame").textContent = `NO. ${frameNum}`;
+    document.getElementById("zoom-back-note").textContent =
+      photo.backNote || photo.caption || "Another favorite moment from our 2026 story.";
+
+    // 4. Reset rotation & set origin offset
+    rotY = -16; // Slight 3D preview angle during entrance
+    rotX = 4;
+    applyCardTransform(false);
+
+    stage3d.style.setProperty("--origin-x", `${originX}px`);
+    stage3d.style.setProperty("--origin-y", `${originY}px`);
+    stage3d.style.setProperty("--origin-scale", `${originScale}`);
+    stage3d.classList.add("is-entering");
+
+    // 5. Open modal after brief launch beat and glide into center focus
+    setTimeout(() => {
+      photoModal.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          stage3d.classList.remove("is-entering");
+          rotY = 0;
+          rotX = 0;
+          applyCardTransform(true);
+        });
+      });
+    }, 170);
   }
 
-  document.getElementById("close-photo-modal").addEventListener("click", () => {
-    document.getElementById("photo-modal").classList.add("hidden");
+  function closePhotoZoom() {
+    clearTimeout(holdTimer);
+    cancelAnimationFrame(turntableRaf);
+    isHolding = false;
+    photoModal.classList.add("hidden");
+
+    if (timelineEl) timelineEl.classList.remove("has-focused");
+    if (activeTimelineItem) activeTimelineItem.classList.remove("is-selected-item");
+    if (activePrintEl) activePrintEl.classList.remove("is-launching");
+  }
+
+  // Hold & drag (or stationary hold) to spin the print in 3D
+  card3d.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    isHolding = true;
+    hasDragged = false;
+    startPointerX = e.clientX;
+    startPointerY = e.clientY;
+    startRotY = rotY;
+    card3d.classList.add("is-grabbing");
+    card3d.setPointerCapture(e.pointerId);
+    applyCardTransform(false);
+
+    // If held stationary for >280ms, gently spin like a turntable until released
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      if (!isHolding || hasDragged) return;
+      function spinLoop() {
+        if (!isHolding || hasDragged) return;
+        rotY += 1.65;
+        applyCardTransform(false);
+        turntableRaf = requestAnimationFrame(spinLoop);
+      }
+      spinLoop();
+    }, 280);
+  });
+
+  card3d.addEventListener("pointermove", (e) => {
+    if (!isHolding) return;
+    const dx = e.clientX - startPointerX;
+    const dy = e.clientY - startPointerY;
+
+    if (!hasDragged && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+      hasDragged = true;
+      clearTimeout(holdTimer);
+      cancelAnimationFrame(turntableRaf);
+      startPointerX = e.clientX;
+      startPointerY = e.clientY;
+      startRotY = rotY;
+      return;
+    }
+
+    if (hasDragged) {
+      rotY = startRotY + dx * 0.72;
+      rotX = Math.max(-18, Math.min(18, -dy * 0.25));
+      applyCardTransform(false);
+    }
+  });
+
+  function releasePrint(e) {
+    if (!isHolding) return;
+    isHolding = false;
+    clearTimeout(holdTimer);
+    cancelAnimationFrame(turntableRaf);
+    card3d.classList.remove("is-grabbing");
+    if (e && e.pointerId !== undefined && card3d.hasPointerCapture(e.pointerId)) {
+      card3d.releasePointerCapture(e.pointerId);
+    }
+
+    // Settle cleanly onto whichever side (front or back) is facing forward
+    rotY = Math.round(rotY / 180) * 180;
+    rotX = 0;
+    applyCardTransform(true);
+  }
+
+  card3d.addEventListener("pointerup", releasePrint);
+  card3d.addEventListener("pointercancel", releasePrint);
+
+  document.getElementById("flip-print-btn").addEventListener("click", () => {
+    rotY += 180;
+    rotX = 0;
+    applyCardTransform(true);
+  });
+
+  document.getElementById("close-photo-modal").addEventListener("click", closePhotoZoom);
+  photoModal.addEventListener("click", (e) => {
+    if (e.target === photoModal) closePhotoZoom();
   });
 
   // --- 3. VIEW NAVIGATION & 12:00 AM TIME GATE ---

@@ -136,16 +136,49 @@
     </div>
   </div>
 
-  <!-- Curated Film Print Lightbox Modal -->
+  <!-- Interactive 3D Film Print Lightbox Modal -->
   <div id="photo-modal" class="modal hidden">
-    <div class="modal-box film-zoom">
-      <button id="close-photo-modal" class="close-x">✕</button>
-      <div class="film-zoom-frame">
-        <img id="zoom-img" src="" alt="Curated memory" />
+    <button id="close-photo-modal" class="close-x modal-corner-close">✕</button>
+
+    <div class="film-inspect-wrapper">
+      <div id="film-3d-stage" class="film-3d-stage">
+        <div id="film-3d-card" class="film-3d-card">
+          <!-- FRONT FACE -->
+          <div class="film-face film-front">
+            <div class="film-top-strip">
+              <span id="zoom-frame-label">ARCHIVE • 01</span>
+              <span>35MM</span>
+            </div>
+            <div class="film-zoom-frame">
+              <img id="zoom-img" src="" alt="Curated memory" />
+            </div>
+            <div class="zoom-meta">
+              <span id="zoom-date"></span>
+              <p id="zoom-caption"></p>
+            </div>
+          </div>
+
+          <!-- BACK FACE -->
+          <div class="film-face film-back">
+            <div class="film-back-inner">
+              <div class="back-header">
+                <span class="back-stamp">KEEPSAKE ARCHIVE</span>
+                <span id="zoom-back-date" class="back-date"></span>
+              </div>
+              <div class="back-divider"><span>✦</span></div>
+              <p id="zoom-back-note" class="back-note"></p>
+              <div class="back-footer">
+                <span>TANGIER • 2026 — 2027</span>
+                <span id="zoom-back-frame">NO. 01</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="zoom-meta">
-        <span id="zoom-date"></span>
-        <p id="zoom-caption"></p>
+
+      <div class="inspect-controls">
+        <span class="spin-hint">Hold &amp; drag print to spin 360°</span>
+        <button id="flip-print-btn" class="flip-pill-btn">↻ Turn Around</button>
       </div>
     </div>
   </div>
