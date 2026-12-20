@@ -20,6 +20,23 @@ document.addEventListener("DOMContentLoaded", () => {
     return isPreview || Date.now() >= midnightTimestamp;
   }
 
+  // --- 0. GENTLE SCROLL FADE-IN OBSERVER ---
+  const scrollObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          scrollObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+  );
+
+  document.querySelectorAll(".reveal-on-scroll").forEach((el) => {
+    scrollObserver.observe(el);
+  });
+
   // --- 1. MIDNIGHT COUNTDOWN & AUTO-UNLOCK ---
   let midnightCelebrated = false;
 
@@ -34,20 +51,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (now < midnightTimestamp) {
       const diff = midnightTimestamp - now;
       const formatted = formatDuration(diff);
-      labelEl.textContent = "2027 in";
+      labelEl.textContent = "Midnight in";
       timerEl.textContent = formatted;
       if (modalTimerEl) modalTimerEl.textContent = formatted;
-      if (isPreview) lockIcon.textContent = "✨";
+      if (isPreview) lockIcon.textContent = "✦";
     } else {
       labelEl.textContent = "";
-      timerEl.textContent = "Happy New Year 2027 ✨";
-      lockIcon.textContent = "✨";
+      timerEl.textContent = "Happy New Year 2027 ✦";
+      lockIcon.textContent = "✦";
 
       if (!midnightCelebrated) {
         midnightCelebrated = true;
         launchFireworks(15000);
 
-        // If she is staring at the lock modal at 11:59:59 PM, open the gifts automatically at 12:00:00 AM
         if (!timelockModal.classList.contains("hidden")) {
           timelockModal.classList.add("hidden");
           switchView("gifts");
@@ -67,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(updateTimers, 1000);
   updateTimers();
 
-  // --- 2. LOAD SELECTED PHOTOS FROM OUR-MAP REPO ---
+  // --- 2. LOAD CURATED FILM PRINTS FROM OUR-MAP REPO ---
   async function loadRoadmap() {
     const timeline = document.getElementById("polaroid-timeline");
     const loader = document.getElementById("roadmap-loader");
@@ -104,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
           displayUrl,
           dateObj,
           formattedDate: dateObj.toLocaleDateString("en-US", {
-            month: "short",
+            month: "long",
             day: "numeric",
             year: "numeric"
           })
@@ -117,19 +133,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     processed.forEach((photo, idx) => {
       const side = idx % 2 === 0 ? "left" : "right";
+      const frameNum = String(idx + 1).padStart(2, "0");
       const card = document.createElement("div");
-      card.className = `roadmap-item ${side}`;
+      card.className = `roadmap-item reveal-on-scroll ${side}`;
       card.innerHTML = `
-        <div class="polaroid">
-          <img src="${photo.displayUrl}" alt="${photo.formattedDate}" loading="lazy" />
-          <div class="polaroid-footer">
-            <span class="polaroid-date">${photo.formattedDate}</span>
-            ${photo.caption ? `<span class="polaroid-caption">${photo.caption}</span>` : ""}
+        <div class="film-print">
+          <div class="film-top-strip">
+            <span>ARCHIVE • ${frameNum}</span>
+            <span>35MM</span>
+          </div>
+          <div class="film-frame">
+            <img src="${photo.displayUrl}" alt="${photo.formattedDate}" loading="lazy" />
+          </div>
+          <div class="film-footer">
+            <span class="film-date">${photo.formattedDate}</span>
+            ${photo.caption ? `<span class="film-caption">${photo.caption}</span>` : ""}
           </div>
         </div>
       `;
-      card.querySelector(".polaroid").addEventListener("click", () => openPhotoZoom(photo));
+      card.querySelector(".film-print").addEventListener("click", () => openPhotoZoom(photo));
       timeline.appendChild(card);
+      scrollObserver.observe(card);
     });
   }
 
@@ -190,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   loadVideoIntoTheater(
-    "START",
+    "PROLOGUE",
     SITE_CONFIG.introVideo.title,
     SITE_CONFIG.introVideo.subtitle,
     SITE_CONFIG.introVideo.src,
@@ -200,7 +224,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelector('[data-type="intro"]').addEventListener("click", () => {
     loadVideoIntoTheater(
-      "START",
+      "PROLOGUE",
       SITE_CONFIG.introVideo.title,
       SITE_CONFIG.introVideo.subtitle,
       SITE_CONFIG.introVideo.src,
@@ -218,9 +242,9 @@ document.addEventListener("DOMContentLoaded", () => {
       state.unlockedGifts.push(id);
       saveState();
       renderGiftCards();
-      loadVideoIntoTheater(gift.label.toUpperCase(), gift.videoTitle, "Unlocked!", gift.videoSrc, `card-gift-${id}`, true);
+      loadVideoIntoTheater(gift.label.toUpperCase(), gift.videoTitle, "Unlocked", gift.videoSrc, `card-gift-${id}`, true);
     } else {
-      err.textContent = "Wrong keycode — check inside the gift again!";
+      err.textContent = "Wrong keycode — check inside the gift again.";
       const card = document.getElementById(`card-gift-${id}`);
       card.classList.remove("shake");
       void card.offsetWidth;
@@ -235,7 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
     SITE_CONFIG.gifts.forEach((gift) => {
       const isUnlocked = state.unlockedGifts.includes(gift.id);
       const card = document.createElement("div");
-      card.className = `quest-card ${isUnlocked ? "unlocked" : ""}`;
+      card.className = `quest-card glass-card ${isUnlocked ? "unlocked" : ""}`;
       card.id = `card-gift-${gift.id}`;
 
       card.innerHTML = `
@@ -330,10 +354,10 @@ document.addEventListener("DOMContentLoaded", () => {
       state.postLetterUnlocked = true;
       saveState();
       updateLetterCardUI();
-      loadVideoIntoTheater("FINAL", letterCfg.videoTitle, "Unlocked after reading the letter", letterCfg.videoSrc, "card-letter", true);
+      loadVideoIntoTheater("EPILOGUE", letterCfg.videoTitle, "Unlocked after reading the letter", letterCfg.videoSrc, "card-letter", true);
       launchFireworks(8000);
     } else {
-      err.textContent = "Incorrect keycode — check the end of your letter!";
+      err.textContent = "Incorrect keycode — check the end of your letter.";
       const card = document.getElementById("card-letter");
       card.classList.remove("shake");
       void card.offsetWidth;
@@ -347,7 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("watch-post-letter-btn").addEventListener("click", () => {
-    loadVideoIntoTheater("FINAL", letterCfg.videoTitle, "", letterCfg.videoSrc, "card-letter", true);
+    loadVideoIntoTheater("EPILOGUE", letterCfg.videoTitle, "", letterCfg.videoSrc, "card-letter", true);
   });
 
   function updateProgressUI() {
@@ -361,14 +385,14 @@ document.addEventListener("DOMContentLoaded", () => {
     location.reload();
   });
 
-  // --- 6. RED, BLUE & PURPLE CANVAS FIREWORKS ---
+  // --- 6. TWILIGHT CRIMSON, PLUM & SAPPHIRE FIREWORKS ---
   function launchFireworks(durationMs = 8000) {
     const canvas = document.getElementById("fireworks-canvas");
     const ctx = canvas.getContext("2d");
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const colors = ["#ff2a5f", "#3b82f6", "#9333ea", "#f472b6", "#60a5fa"];
+    const colors = ["#A61C3C", "#C42449", "#9D65C9", "#4B6CB7", "#F4EFEA"];
     const particles = [];
     const endTime = Date.now() + durationMs;
 
@@ -376,9 +400,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
       const y = Math.random() * canvas.height * 0.45 + canvas.height * 0.1;
       const color = colors[Math.floor(Math.random() * colors.length)];
-      for (let i = 0; i < 45; i++) {
-        const angle = (Math.PI * 2 * i) / 45;
-        const speed = Math.random() * 4 + 1.5;
+      for (let i = 0; i < 42; i++) {
+        const angle = (Math.PI * 2 * i) / 42;
+        const speed = Math.random() * 3.6 + 1.4;
         particles.push({
           x, y,
           vx: Math.cos(angle) * speed,
@@ -392,14 +416,14 @@ document.addEventListener("DOMContentLoaded", () => {
     let frameId;
     function animate() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (Date.now() < endTime && Math.random() < 0.08) createBurst();
+      if (Date.now() < endTime && Math.random() < 0.07) createBurst();
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.04;
-        p.alpha -= 0.015;
+        p.vy += 0.035;
+        p.alpha -= 0.014;
         if (p.alpha <= 0) {
           particles.splice(i, 1);
           continue;
@@ -407,7 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;

@@ -3,52 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 → 2027 | For Aya</title>
+  <title>2026 — 2027 | A Keepsake for Aya</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:ital,wght@0,600;0,700;1,500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 </head>
 <body>
   <canvas id="fireworks-canvas"></canvas>
-  <div class="ambient-glow glow-red"></div>
-  <div class="ambient-glow glow-blue"></div>
-  <div class="ambient-glow glow-purple"></div>
+  <div class="twilight-wash wash-midnight"></div>
+  <div class="twilight-wash wash-plum"></div>
+  <div class="twilight-wash wash-crimson"></div>
 
   <!-- Top Navigation & Live Midnight Countdown -->
   <header class="top-bar">
-    <div class="brand">2026 <span class="arrow">→</span> 2027</div>
+    <div class="brand">2026 <em>&amp;</em> 2027</div>
     <nav class="view-tabs">
-      <button id="tab-roadmap" class="tab-btn active">Our 2026 Roadmap</button>
+      <button id="tab-roadmap" class="tab-btn active">Our 2026 Archive</button>
       <button id="tab-gifts" class="tab-btn">
-        <span id="gifts-lock-icon">🔒</span> Midnight Gifts
+        <span id="gifts-lock-icon">🔒</span> Midnight Keepsakes
       </button>
     </nav>
     <div class="countdown-pill" id="countdown-pill">
-      <span id="countdown-label">2027 in</span>
+      <span id="countdown-label">Midnight in</span>
       <strong id="countdown-timer">--:--:--</strong>
     </div>
   </header>
 
-  <!-- VIEW 1: POLAROID ROADMAP -->
+  <!-- VIEW 1: CURATED FILM PRINT ROADMAP -->
   <main id="roadmap-view" class="view active">
-    <section class="hero">
+    <section class="hero reveal-on-scroll">
       <p class="eyebrow">SEPTEMBER 26 — DECEMBER 31, 2026</p>
       <h1>Every Moment That Brought Us Here</h1>
-      <p class="subtitle">A look back at our favorite snapshots before we step into 2027 together.</p>
+      <div class="editorial-divider"><span>✦</span></div>
+      <p class="subtitle">A quiet look back at the frames we captured before stepping into 2027 together.</p>
     </section>
 
-    <div id="roadmap-loader" class="loader">Loading memories from Our-Map...</div>
+    <div id="roadmap-loader" class="loader">Developing film prints from Our-Map...</div>
     <section class="timeline" id="polaroid-timeline"></section>
 
-    <section class="roadmap-footer">
-      <div class="finish-card">
+    <section class="roadmap-footer reveal-on-scroll">
+      <div class="finish-card glass-card">
+        <p class="card-kicker">CHAPTER TWO</p>
         <h2>Ready for Midnight?</h2>
-        <p>When the clock hits <strong>12:00 AM</strong>, your New Year's gifts and video clues unlock.</p>
+        <p>When the clock strikes <strong>12:00 AM</strong>, your New Year's gifts and video notes unlock.</p>
         <button id="enter-gifts-btn" class="primary-btn">
-          Go to Your Midnight Gifts →
+          Enter Midnight Keepsakes →
         </button>
       </div>
     </section>
@@ -58,46 +60,46 @@
   <main id="gifts-view" class="view">
     <div class="theater-layout">
       <!-- Left: Widescreen Video Stage -->
-      <section class="theater-stage">
+      <section class="theater-stage glass-card">
         <div class="video-wrapper">
           <video id="main-player" controls playsinline preload="metadata"></video>
         </div>
         <div class="now-playing-info">
-          <span class="badge" id="player-badge">START</span>
+          <span class="badge" id="player-badge">PROLOGUE</span>
           <h2 id="player-title">Happy 2027 — Start Here</h2>
-          <p id="player-subtitle">Watch this first to see how your midnight gifts work.</p>
+          <p id="player-subtitle">Watch this first to see how tonight unfolds.</p>
         </div>
       </section>
 
       <!-- Right: Sequential Keycode Unlocks -->
       <aside class="quest-sidebar">
         <div class="sidebar-header">
-          <h3>Your Gift Guide</h3>
+          <h3>Your Keepsake Guide</h3>
           <span id="progress-counter">0 / 5 Unlocked</span>
         </div>
 
         <!-- Intro Card -->
-        <div class="quest-card unlocked active-card" id="card-intro">
+        <div class="quest-card glass-card unlocked active-card" id="card-intro">
           <div class="card-top">
-            <span class="step-num">Start</span>
+            <span class="step-num">Prologue</span>
             <span class="status-tag">Unlocked</span>
           </div>
           <h4>The Explanation</h4>
-          <p>Watch the intro video to begin.</p>
-          <button class="watch-btn" data-type="intro">▶ Play Intro Video</button>
+          <p>Watch the opening note to begin.</p>
+          <button class="watch-btn" data-type="intro">▶ Play Opening Video</button>
         </div>
 
         <!-- Gifts 1-4 Container -->
         <div id="gifts-list"></div>
 
         <!-- Letter + Post-Letter Video Card -->
-        <div class="quest-card letter-card" id="card-letter">
+        <div class="quest-card glass-card letter-card" id="card-letter">
           <div class="card-top">
-            <span class="step-num">Final</span>
+            <span class="step-num">Epilogue</span>
             <span class="status-tag" id="letter-status">Locked</span>
           </div>
           <h4 id="letter-heading">A Letter for 2027</h4>
-          <button id="read-letter-btn" class="secondary-btn hidden">✉ Read Your Letter</button>
+          <button id="read-letter-btn" class="secondary-btn hidden">✉ Unfold Your Letter</button>
           <div id="letter-unlock-area" class="unlock-form">
             <p class="hint-text" id="post-letter-prompt"></p>
             <div class="input-row">
@@ -106,7 +108,7 @@
             </div>
             <span class="error-msg" id="letter-error"></span>
           </div>
-          <button id="watch-post-letter-btn" class="watch-btn hidden">▶ Watch Final Video</button>
+          <button id="watch-post-letter-btn" class="watch-btn hidden">▶ Watch Final Note</button>
         </div>
       </aside>
     </div>
@@ -114,30 +116,33 @@
 
   <!-- Midnight Time-Lock Modal (Shown before 12:00 AM) -->
   <div id="timelock-modal" class="modal hidden">
-    <div class="modal-box">
-      <div class="lock-icon">⏳</div>
-      <h2>Wait Until Midnight</h2>
-      <p>Your gifts and video clues unlock at <strong>12:00 AM</strong> when 2027 begins.</p>
+    <div class="modal-box glass-card">
+      <div class="lock-icon">✦</div>
+      <h2>Not Quite Midnight</h2>
+      <p>Your keepsakes and video notes unlock at <strong>12:00 AM</strong> as 2027 begins.</p>
       <div class="modal-countdown" id="modal-timer">--:--:--</div>
-      <button id="close-modal-btn" class="secondary-btn">Back to Our 2026 Roadmap</button>
+      <button id="close-modal-btn" class="secondary-btn">Return to Our 2026 Archive</button>
     </div>
   </div>
 
   <!-- Letter Reading Modal -->
   <div id="letter-modal" class="modal hidden">
-    <div class="modal-box letter-paper">
+    <div class="modal-box glass-card letter-paper">
       <button id="close-letter-modal" class="close-x">✕</button>
+      <p class="card-kicker">TANGIER • NEW YEAR'S EVE</p>
       <h2 id="modal-letter-title"></h2>
       <div id="modal-letter-body" class="letter-body"></div>
       <button id="done-reading-btn" class="primary-btn">I've Read It — Enter Keycode →</button>
     </div>
   </div>
 
-  <!-- Polaroid Lightbox Modal -->
+  <!-- Curated Film Print Lightbox Modal -->
   <div id="photo-modal" class="modal hidden">
-    <div class="modal-box polaroid-zoom">
+    <div class="modal-box film-zoom">
       <button id="close-photo-modal" class="close-x">✕</button>
-      <img id="zoom-img" src="" alt="Memory" />
+      <div class="film-zoom-frame">
+        <img id="zoom-img" src="" alt="Curated memory" />
+      </div>
       <div class="zoom-meta">
         <span id="zoom-date"></span>
         <p id="zoom-caption"></p>
@@ -146,7 +151,7 @@
   </div>
 
   <footer class="site-footer">
-    <span>Made for Aya • Tangier 2026–2027</span>
+    <span>Curated for Aya • Tangier 2026–2027</span>
     <button id="reset-progress-btn" class="text-link">Reset Unlocks</button>
   </footer>
 
