@@ -57,7 +57,7 @@ const SITE_CONFIG = {
 
   // 3. Midnight Unlock Time (Morocco Time = UTC+1)
   schedule: {
-    midnightTime: "2027-01-01T00:00:00+01:00" // 12:00 AM Jan 1, 2027
+    midnightTime: "2027-01-01T00:00:00+00:00" // 12:00 AM Jan 1, 2027
   },
 
   // 4. Intro Video + 4 Gift Videos & Keycodes (case-insensitive)
