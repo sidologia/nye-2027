@@ -1,39 +1,57 @@
 const SITE_CONFIG = {
   // 1. Your GitHub repo details for pulling film prints from Our-Map
   github: {
-    username: "sidologia", // e.g., "siraje-idrissi"
+    username: "sidologia",
     repo: "Our-Map",
     branch: "main",
     folder: "photos"
   },
 
-  // 2. Hand-pick the exact photos from Our-Map/photos/ you want on the roadmap.
-  // Dates are read automatically from EXIF metadata (fallbackDate is only used if missing).
-  // "backNote" appears on the reverse side when she spins the print around.
+  // 2. Your 7 selected photos from Our-Map/photos/
+  // Dates are read automatically from each photo's EXIF metadata and sorted chronologically.
+  // Optional: fill in "caption" (front) or "backNote" (reverse side when spun around).
   selectedPhotos: [
     {
-      file: "IMG_001.jpg",
-      caption: "Where it all started",
-      backNote: "September 26 in Tangier — the first day everything changed.",
+      file: "IMG_5489.jpg",
+      caption: "",
+      backNote: "",
       fallbackDate: "2026-09-26"
     },
     {
-      file: "IMG_014.jpg",
-      caption: "October evenings",
-      backNote: "Still one of my favorite frames of us.",
-      fallbackDate: "2026-10-12"
+      file: "IMG_2626.jpg",
+      caption: "",
+      backNote: "",
+      fallbackDate: "2026-10-10"
     },
     {
-      file: "IMG_029.heic",
-      caption: "Tangier afternoons",
-      backNote: "One of those afternoons I never wanted to end.",
-      fallbackDate: "2026-11-05"
+      file: "IMG_2899.jpg",
+      caption: "",
+      backNote: "",
+      fallbackDate: "2026-10-25"
     },
     {
-      file: "IMG_042.jpg",
-      caption: "December 6",
-      backNote: "A birthday memory I'll keep forever.",
+      file: "IMG_4029.jpg",
+      caption: "",
+      backNote: "",
+      fallbackDate: "2026-11-10"
+    },
+    {
+      file: "IMG_5081.jpg",
+      caption: "",
+      backNote: "",
+      fallbackDate: "2026-11-24"
+    },
+    {
+      file: "IMG_5299.jpg",
+      caption: "",
+      backNote: "",
       fallbackDate: "2026-12-06"
+    },
+    {
+      file: "IMG_6455.jpg",
+      caption: "",
+      backNote: "",
+      fallbackDate: "2026-12-20"
     }
   ],
 
