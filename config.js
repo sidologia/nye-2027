@@ -13,43 +13,43 @@ const SITE_CONFIG = {
   selectedPhotos: [
     {
       file: "IMG_5489.jpg",
-      caption: "",
+      caption: "The day you made me breakfast and showed me that cool house wrapped in vines",
       backNote: "",
       fallbackDate: "2026-09-26"
     },
     {
       file: "IMG_2626.jpg",
-      caption: "",
+      caption: "Our first time going out together",
       backNote: "",
       fallbackDate: "2026-10-10"
     },
     {
       file: "IMG_2899.jpg",
-      caption: "",
+      caption: "HIVEMIIIIIND !!!!!!",
       backNote: "",
       fallbackDate: "2026-10-25"
     },
     {
       file: "IMG_4029.jpg",
-      caption: "",
+      caption: "The first day we held hands for a full hangout",
       backNote: "",
       fallbackDate: "2026-11-10"
     },
     {
       file: "IMG_5081.jpg",
-      caption: "",
+      caption: "The day we played with our first ''adopted'' dog",
       backNote: "",
       fallbackDate: "2026-11-24"
     },
     {
       file: "IMG_5299.jpg",
-      caption: "",
+      caption: "The day when we first laid down together (was on our first hangout spot)",
       backNote: "",
       fallbackDate: "2026-12-06"
     },
     {
       file: "IMG_6455.jpg",
-      caption: "",
+      caption: "Honestly i just wanted to add this picture because its so cool lol",
       backNote: "",
       fallbackDate: "2026-12-20"
     }
