@@ -5,10 +5,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const midnightTimestamp = new Date(SITE_CONFIG.schedule.midnightTime).getTime();
 
-  // Persistent local state for Aya's envelope seal, sent reply & released wishes
+  // Persistent local state for Aya's envelope seal, alert status, sent reply & released wishes
   const STORAGE_KEY = "aya_nye_2027_keepsake";
   let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
     letterUnsealed: false,
+    sealAlertSent: false,
     replies: [],
     wishes: []
   };
@@ -30,8 +31,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let masterGain = null;
     let echoInput = null;
     let isRunning = false;
-    let chordTimer = null;
-    let bellTimer = null;
     let chordStep = 0;
 
     // Warm twilight progression: Fmaj7 -> Em7 -> Dm9 -> Cmaj7
@@ -42,7 +41,6 @@ document.addEventListener("DOMContentLoaded", () => {
       [130.81, 196.0, 246.94, 329.63]
     ];
 
-    // Delicate upper-register music-box notes
     const BELL_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77, 1046.5];
 
     function initGraph() {
@@ -61,7 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
       masterGain.connect(compressor);
       compressor.connect(ctx.destination);
 
-      // Warm stereo-feel echo bus
       const delay = ctx.createDelay(2.0);
       delay.delayTime.value = 0.44;
 
@@ -206,13 +203,13 @@ document.addEventListener("DOMContentLoaded", () => {
       playFeltChord(CHORDS[chordStep]);
       chordStep = (chordStep + 1) % CHORDS.length;
 
-      chordTimer = setInterval(() => {
+      setInterval(() => {
         if (document.hidden) return;
         playFeltChord(CHORDS[chordStep]);
         chordStep = (chordStep + 1) % CHORDS.length;
       }, 6800);
 
-      bellTimer = setInterval(() => {
+      setInterval(() => {
         if (document.hidden || Math.random() < 0.25) return;
         const note = BELL_NOTES[Math.floor(Math.random() * BELL_NOTES.length)];
         pluckMusicBoxNote(note, 0.026);
@@ -246,7 +243,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    // Attempt immediate start; also bind to first user gesture anywhere on the page
     unlockAndFadeIn();
     const gestureEvents = ["pointerdown", "touchstart", "keydown", "click"];
     function onFirstGesture() {
@@ -261,7 +257,6 @@ document.addEventListener("DOMContentLoaded", () => {
       window.addEventListener(evt, onFirstGesture, { capture: true, passive: true })
     );
 
-    // Gently fade down when tab is in the background and restore when active
     document.addEventListener("visibilitychange", () => {
       if (!ctx || !masterGain || ctx.state !== "running") return;
       const now = ctx.currentTime;
@@ -281,7 +276,213 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   })();
 
-  // --- 0B. GENTLE SCROLL FADE-IN OBSERVER ---
+  // --- 0B. TANGIER LUNAR PHASE CALCULATOR & ANIMATED CANVAS ---
+  const TangierMoon = (() => {
+    const SYNODIC_MONTH = 29.530588853;
+    const KNOWN_NEW_MOON_MS = Date.UTC(2000, 0, 6, 18, 14, 0);
+
+    const canvas = document.getElementById("tangier-moon-canvas");
+    const ctx = canvas.getContext("2d");
+    const dockEl = document.getElementById("tangier-moon-dock");
+    const dateLabelEl = document.getElementById("moon-date-label");
+    const phaseNameEl = document.getElementById("moon-phase-name");
+    const illumLabelEl = document.getElementById("moon-illum-label");
+
+    let currentPhase = 0.5;
+    let targetPhase = 0.5;
+    let activeTimestamp = null;
+    let shiftTimeout = null;
+
+    function getLunarInfo(dateMs) {
+      const daysSince = (dateMs - KNOWN_NEW_MOON_MS) / 86400000;
+      const normalized = ((daysSince % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH;
+      const fraction = normalized / SYNODIC_MONTH; // 0 = New, 0.25 = First Qtr, 0.5 = Full, 0.75 = Last Qtr
+      const illumination = 0.5 * (1 - Math.cos(2 * Math.PI * fraction));
+
+      let name = "Full Moon";
+      if (fraction < 0.035 || fraction >= 0.965) name = "New Moon";
+      else if (fraction < 0.215) name = "Waxing Crescent";
+      else if (fraction < 0.285) name = "First Quarter";
+      else if (fraction < 0.465) name = "Waxing Gibbous";
+      else if (fraction < 0.535) name = "Full Moon";
+      else if (fraction < 0.715) name = "Waning Gibbous";
+      else if (fraction < 0.785) name = "Last Quarter";
+      else name = "Waning Crescent";
+
+      return { fraction, illumination, name };
+    }
+
+    function drawMoon(phase) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = 38;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const illum = 0.5 * (1 - Math.cos(2 * Math.PI * phase));
+
+      // Ambient twilight lunar halo proportional to illumination
+      const halo = ctx.createRadialGradient(cx, cy, r * 0.75, cx, cy, r * 1.55);
+      halo.addColorStop(0, `rgba(244, 239, 234, ${0.12 + illum * 0.24})`);
+      halo.addColorStop(0.55, `rgba(245, 185, 113, ${0.04 + illum * 0.1})`);
+      halo.addColorStop(1, "rgba(11, 14, 23, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clip to lunar disc
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Dark earthshine base
+      ctx.fillStyle = "#161224";
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+      // Lit lunar surface gradient
+      const surfaceGrad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r * 1.15);
+      surfaceGrad.addColorStop(0, "#FFFDF9");
+      surfaceGrad.addColorStop(0.65, "#F4EFEA");
+      surfaceGrad.addColorStop(1, "#D8CFC4");
+
+      const isWaxing = phase <= 0.5;
+      const terminatorRx = Math.abs(Math.cos(2 * Math.PI * phase)) * r;
+      const isGibbous = phase > 0.25 && phase < 0.75;
+
+      ctx.fillStyle = surfaceGrad;
+      ctx.beginPath();
+      if (isWaxing) {
+        // Right semicircle lit (Northern Hemisphere / Tangier)
+        ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false);
+        ctx.ellipse(cx, cy, terminatorRx, r, 0, Math.PI / 2, -Math.PI / 2, !isGibbous);
+      } else {
+        // Left semicircle lit
+        ctx.arc(cx, cy, r, Math.PI / 2, -Math.PI / 2, false);
+        ctx.ellipse(cx, cy, terminatorRx, r, 0, -Math.PI / 2, Math.PI / 2, !isGibbous);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle lunar seas (mare) texture clipped over the lit surface
+      ctx.globalCompositeOperation = "multiply";
+      ctx.fillStyle = "rgba(182, 170, 162, 0.24)";
+      const craters = [
+        [-10, -8, 12],
+        [7, -14, 9],
+        [-4, 10, 14],
+        [14, 6, 8],
+        [-16, 4, 7]
+      ];
+      craters.forEach(([ox, oy, cr]) => {
+        ctx.beginPath();
+        ctx.arc(cx + ox, cy + oy, cr, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+
+      // Delicate outer rim
+      ctx.strokeStyle = "rgba(244, 239, 234, 0.26)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    function animateMoon() {
+      // Shortest circular interpolation so shadow glides smoothly between dates
+      const delta = ((targetPhase - currentPhase + 1.5) % 1) - 0.5;
+      if (Math.abs(delta) > 0.0005) {
+        currentPhase = (currentPhase + delta * 0.1 + 1) % 1;
+      } else {
+        currentPhase = targetPhase;
+      }
+      drawMoon(currentPhase);
+      requestAnimationFrame(animateMoon);
+    }
+
+    function setDate(dateMs, formattedDateLabel, immediate = false) {
+      if (activeTimestamp === dateMs && !immediate) return;
+      activeTimestamp = dateMs;
+
+      const info = getLunarInfo(dateMs);
+      targetPhase = info.fraction;
+      if (immediate) currentPhase = info.fraction;
+
+      dateLabelEl.textContent = formattedDateLabel;
+      phaseNameEl.textContent = info.name;
+      illumLabelEl.textContent = `${Math.round(info.illumination * 100)}% Illuminated`;
+
+      dockEl.classList.add("is-shifting");
+      clearTimeout(shiftTimeout);
+      shiftTimeout = setTimeout(() => dockEl.classList.remove("is-shifting"), 450);
+    }
+
+    // Initialize to first photo's fallback date (September 26, 2026)
+    const initialPhoto = SITE_CONFIG.selectedPhotos?.[0];
+    const initialMs = initialPhoto?.fallbackDate
+      ? new Date(initialPhoto.fallbackDate).getTime()
+      : Date.UTC(2026, 8, 26);
+    const initialLabel = new Date(initialMs).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric"
+    });
+    setDate(initialMs, initialLabel, true);
+    animateMoon();
+
+    return { setDate };
+  })();
+
+  // Track which roadmap photo (or midnight milestone) is closest to screen center
+  function syncMoonToScroll() {
+    const roadmapView = document.getElementById("roadmap-view");
+    if (!roadmapView.classList.contains("active")) return;
+
+    const candidates = document.querySelectorAll("[data-moon-timestamp]");
+    if (!candidates.length) return;
+
+    const focusY = window.innerHeight * 0.48;
+    let closestEl = null;
+    let minDistance = Infinity;
+
+    candidates.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      const centerY = rect.top + rect.height / 2;
+      const dist = Math.abs(centerY - focusY);
+      if (dist < minDistance) {
+        minDistance = dist;
+        closestEl = el;
+      }
+    });
+
+    if (closestEl) {
+      candidates.forEach((el) => el.classList.remove("is-active-moon-date"));
+      closestEl.classList.add("is-active-moon-date");
+
+      const ts = Number(closestEl.dataset.moonTimestamp);
+      const label = closestEl.dataset.moonLabel;
+      if (!Number.isNaN(ts) && label) {
+        TangierMoon.setDate(ts, label);
+      }
+    }
+  }
+
+  window.addEventListener("scroll", syncMoonToScroll, { passive: true });
+  window.addEventListener("resize", syncMoonToScroll, { passive: true });
+
+  // Attach January 1, 2027 midnight milestone to the bottom Chapter Two card
+  const midnightMilestoneEl = document.getElementById("roadmap-midnight-milestone");
+  if (midnightMilestoneEl) {
+    midnightMilestoneEl.dataset.moonTimestamp = String(midnightTimestamp);
+    midnightMilestoneEl.dataset.moonLabel = "January 1, 2027 • 00:00";
+  }
+
+  // --- 0C. GENTLE SCROLL FADE-IN OBSERVER ---
   const scrollObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -418,6 +619,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const frameNum = String(idx + 1).padStart(2, "0");
       const card = document.createElement("div");
       card.className = `roadmap-item reveal-on-scroll ${side}`;
+      card.dataset.moonTimestamp = String(photo.dateObj.getTime());
+      card.dataset.moonLabel = photo.formattedDate;
       card.innerHTML = `
         <div class="film-print">
           <div class="film-top-strip">
@@ -439,6 +642,11 @@ document.addEventListener("DOMContentLoaded", () => {
       timeline.appendChild(card);
       scrollObserver.observe(card);
     });
+
+    if (processed.length > 0) {
+      TangierMoon.setDate(processed[0].dateObj.getTime(), processed[0].formattedDate, true);
+      syncMoonToScroll();
+    }
   }
 
   // --- 2B. FOCUS ANIMATION + 3D HOLD & SPIN CONTROLLER ---
@@ -614,6 +822,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("roadmap-view").classList.add("active");
       document.getElementById("tab-roadmap").classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
+      syncMoonToScroll();
     }
   }
 
@@ -624,29 +833,118 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("timelock-modal").classList.add("hidden");
   });
 
-  // --- 4. BREAKABLE CRIMSON WAX SEAL & DIGITAL LETTER ---
+  // --- 4. REMOTE DELIVERY HELPER (WEB3FORMS) ---
+  async function sendToInbox(subject, messageBody) {
+    const key = SITE_CONFIG.delivery?.web3formsKey;
+    if (!key || key === "YOUR_WEB3FORMS_ACCESS_KEY") {
+      console.info(`[Saved Locally — Add Web3Forms key in config.js]\n${subject}\n\n${messageBody}`);
+      return true;
+    }
+
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          access_key: key,
+          subject,
+          from_name: `${SITE_CONFIG.delivery.senderName || "Aya"} (2026–2027 Keepsake)`,
+          message: messageBody
+        })
+      });
+      return res.ok;
+    } catch (err) {
+      console.warn("Delivery request failed:", err);
+      return false;
+    }
+  }
+
+  // --- 5. BREAKABLE CRIMSON WAX SEAL, SILENT ALERT & INK-FADE LETTER ---
   const letterCfg = SITE_CONFIG.letter;
   document.getElementById("letter-eyebrow").textContent = letterCfg.eyebrow;
   document.getElementById("letter-title").textContent = letterCfg.title;
   document.getElementById("letter-salutation").textContent = letterCfg.salutation;
-  document.getElementById("letter-body").textContent = letterCfg.body;
   document.getElementById("letter-signoff").textContent = letterCfg.signOff;
+
+  // Build paragraph segments for the Ink-Fade reveal
+  const letterBodyEl = document.getElementById("letter-body");
+  letterBodyEl.innerHTML = "";
+  const paragraphs = letterCfg.body
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  paragraphs.forEach((paraText) => {
+    const p = document.createElement("p");
+    p.className = "letter-paragraph ink-segment";
+    p.textContent = paraText;
+    letterBodyEl.appendChild(p);
+  });
 
   const envelopeStage = document.getElementById("envelope-wrapper");
   const waxSealBtn = document.getElementById("wax-seal-btn");
   const stationeryCard = document.getElementById("stationery-card");
   const resealBtn = document.getElementById("reseal-letter-btn");
+  const inkSkipHint = document.getElementById("ink-skip-hint");
   let isBreakingSeal = false;
+  let inkTimers = [];
+
+  function clearInkTimers() {
+    inkTimers.forEach((id) => clearTimeout(id));
+    inkTimers = [];
+  }
+
+  function revealAllInkImmediately() {
+    clearInkTimers();
+    stationeryCard.querySelectorAll(".ink-segment").forEach((seg) => {
+      seg.classList.add("is-ink-visible");
+    });
+    if (inkSkipHint) inkSkipHint.classList.add("hidden");
+  }
+
+  function startInkFadeReveal() {
+    clearInkTimers();
+    const segments = Array.from(stationeryCard.querySelectorAll(".ink-segment"));
+    segments.forEach((seg) => seg.classList.remove("is-ink-visible"));
+
+    if (segments.length > 1 && inkSkipHint) {
+      inkSkipHint.classList.remove("hidden");
+    }
+
+    segments.forEach((seg, idx) => {
+      const delay = 260 + idx * 720;
+      const timerId = setTimeout(() => {
+        seg.classList.add("is-ink-visible");
+        if (idx === segments.length - 1 && inkSkipHint) {
+          inkSkipHint.classList.add("hidden");
+        }
+      }, delay);
+      inkTimers.push(timerId);
+    });
+  }
+
+  stationeryCard.addEventListener("click", (e) => {
+    if (e.target === resealBtn) return;
+    revealAllInkImmediately();
+  });
 
   function syncEnvelopeState() {
     if (state.letterUnsealed) {
       envelopeStage.classList.add("hidden");
       stationeryCard.classList.remove("hidden");
+      revealAllInkImmediately();
     } else {
+      clearInkTimers();
       envelopeStage.classList.remove("hidden", "is-breaking", "is-fading-out");
       waxSealBtn.classList.remove("is-cracking");
       stationeryCard.classList.add("hidden");
       stationeryCard.classList.remove("is-unfolding");
+      stationeryCard.querySelectorAll(".ink-segment").forEach((seg) => {
+        seg.classList.remove("is-ink-visible");
+      });
     }
   }
 
@@ -709,6 +1007,23 @@ document.addEventListener("DOMContentLoaded", () => {
     waxSealBtn.classList.add("is-cracking");
     AmbientSound.playSealChime();
 
+    // Send a silent one-time alert to Siraje's inbox when Aya breaks the seal
+    if (!state.sealAlertSent) {
+      state.sealAlertSent = true;
+      saveState();
+      const sender = SITE_CONFIG.delivery?.senderName || "Aya";
+      const openedAt = new Date();
+      const readableTime = openedAt.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      sendToInbox(
+        `✦ ${sender} just broke the wax seal on her 2027 letter`,
+        `${sender} cracked open the crimson wax seal on your 2027 letter at ${readableTime} (${openedAt.toISOString()}).`
+      );
+    }
+
     setTimeout(() => {
       envelopeStage.classList.add("is-breaking");
       spawnSealSparks(centerX, centerY);
@@ -726,44 +1041,17 @@ document.addEventListener("DOMContentLoaded", () => {
       waxSealBtn.classList.remove("is-cracking");
       stationeryCard.classList.remove("hidden");
       stationeryCard.classList.add("is-unfolding");
+      startInkFadeReveal();
       isBreakingSeal = false;
     }, 1050);
   });
 
-  resealBtn.addEventListener("click", () => {
+  resealBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
     state.letterUnsealed = false;
     saveState();
     syncEnvelopeState();
   });
-
-  // --- 5. REMOTE DELIVERY HELPER (WEB3FORMS) ---
-  async function sendToInbox(subject, messageBody) {
-    const key = SITE_CONFIG.delivery?.web3formsKey;
-    if (!key || key === "YOUR_WEB3FORMS_ACCESS_KEY") {
-      console.info(`[Saved Locally — Add Web3Forms key in config.js]\n${subject}\n\n${messageBody}`);
-      return true;
-    }
-
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
-        body: JSON.stringify({
-          access_key: key,
-          subject,
-          from_name: `${SITE_CONFIG.delivery.senderName || "Aya"} (2026–2027 Keepsake)`,
-          message: messageBody
-        })
-      });
-      return res.ok;
-    } catch (err) {
-      console.warn("Delivery request failed:", err);
-      return false;
-    }
-  }
 
   // --- 6. AYA'S REPLY LETTER CONTROLLER ---
   const replyForm = document.getElementById("reply-form");

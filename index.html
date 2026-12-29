@@ -42,10 +42,26 @@
       <p class="subtitle">A quiet look back at the frames we captured before stepping into 2027 together.</p>
     </section>
 
+    <!-- Tangier Lunar Phase Widget Synced to Roadmap Dates -->
+    <aside class="tangier-moon-dock glass-card" id="tangier-moon-dock" aria-label="Tangier moon phase for active memory">
+      <div class="moon-dock-header">
+        <span class="moon-city">TANGIER SKY</span>
+        <span class="moon-coords">35.76° N</span>
+      </div>
+      <div class="moon-canvas-wrap">
+        <canvas id="tangier-moon-canvas" width="120" height="120"></canvas>
+      </div>
+      <div class="moon-dock-info">
+        <span class="moon-date-label" id="moon-date-label">September 26, 2026</span>
+        <strong class="moon-phase-name" id="moon-phase-name">Full Moon</strong>
+        <span class="moon-illum-label" id="moon-illum-label">100% Illuminated</span>
+      </div>
+    </aside>
+
     <div id="roadmap-loader" class="loader">Developing film prints from Our-Map...</div>
     <section class="timeline" id="polaroid-timeline"></section>
 
-    <section class="roadmap-footer reveal-on-scroll">
+    <section class="roadmap-footer reveal-on-scroll" id="roadmap-midnight-milestone">
       <div class="finish-card glass-card">
         <p class="card-kicker">CHAPTER TWO</p>
         <h2>A Letter Waiting at Midnight</h2>
@@ -88,7 +104,7 @@
       </div>
     </section>
 
-    <!-- 1B. Unfolded Digital Letter Stationery -->
+    <!-- 1B. Unfolded Digital Letter Stationery with Ink-Fade Reveal -->
     <article id="stationery-card" class="stationery-card glass-card hidden">
       <button type="button" id="reseal-letter-btn" class="reseal-btn" title="Fold back into envelope">
         ↻ Seal
@@ -96,9 +112,10 @@
       <p class="card-kicker" id="letter-eyebrow">TANGIER • JANUARY 1, 2027</p>
       <h1 id="letter-title">A Letter for 2027</h1>
       <div class="editorial-divider"><span>✦</span></div>
-      <p class="letter-salutation" id="letter-salutation">Dear Aya,</p>
+      <p class="letter-salutation ink-segment" id="letter-salutation">Dear Aya,</p>
       <div class="letter-content" id="letter-body"></div>
-      <p class="letter-signoff" id="letter-signoff"></p>
+      <p class="letter-signoff ink-segment" id="letter-signoff"></p>
+      <p id="ink-skip-hint" class="ink-skip-hint hidden">Tap anywhere on the letter to reveal all</p>
     </article>
 
     <!-- 2. Aya's Reply Letter & 2027 Wish Lantern -->

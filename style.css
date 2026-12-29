@@ -256,10 +256,90 @@ body {
   padding: 2.5rem;
 }
 
+/* TANGIER LUNAR PHASE SIDE WIDGET (SYNCED TO ROADMAP PHOTO DATES) */
+.tangier-moon-dock {
+  position: fixed;
+  right: max(1.5rem, calc((100vw - 1340px) / 2));
+  top: 50%;
+  transform: translateY(-50%);
+  width: 176px;
+  border-radius: 20px;
+  padding: 1.15rem 1rem 1.25rem;
+  text-align: center;
+  z-index: 18;
+  border-color: var(--border-purple-strong);
+  transition: opacity 0.45s ease, transform 0.45s ease, border-color 0.35s ease;
+}
+
+.tangier-moon-dock.is-shifting {
+  border-color: rgba(196, 36, 73, 0.55);
+}
+
+.moon-dock-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: var(--crimson-bright);
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-purple);
+}
+
+.moon-coords {
+  color: var(--cream-muted);
+  font-weight: 500;
+}
+
+.moon-canvas-wrap {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#tangier-moon-canvas {
+  width: 84px;
+  height: 84px;
+  display: block;
+}
+
+.moon-dock-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.moon-date-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--cream);
+  line-height: 1.25;
+}
+
+.moon-phase-name {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber-lantern);
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+.moon-illum-label {
+  font-size: 0.7rem;
+  color: var(--cream-muted);
+}
+
 /* Curated Film Print Timeline */
 .timeline {
   position: relative;
-  max-width: 980px;
+  max-width: 940px;
   margin: 0 auto;
   padding: 1.5rem 0 3.5rem;
 }
@@ -301,9 +381,16 @@ body {
   border: 2px solid var(--cream);
   box-shadow: 0 0 16px var(--crimson-glow);
   transform: translateY(-50%);
+  transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
 }
 .roadmap-item.left::after { right: -5.5px; }
 .roadmap-item.right::after { left: -5.5px; }
+
+.roadmap-item.is-active-moon-date::after {
+  background: var(--amber-lantern);
+  transform: translateY(-50%) scale(1.32);
+  box-shadow: 0 0 20px rgba(245, 185, 113, 0.85);
+}
 
 .timeline.has-focused .roadmap-item:not(.is-selected-item) {
   opacity: 0.25;
@@ -404,7 +491,7 @@ body {
 /* Roadmap End CTA */
 .roadmap-footer {
   text-align: center;
-  padding: 3rem 1rem 4.5rem;
+  padding: 3rem 1rem 5.5rem;
 }
 .finish-card {
   max-width: 560px;
@@ -687,7 +774,7 @@ body {
   50% { opacity: 1; }
 }
 
-/* VIEW 2B: DIGITAL LETTER STATIONERY */
+/* VIEW 2B: DIGITAL LETTER STATIONERY & INK-FADE REVEAL */
 .stationery-card {
   max-width: 740px;
   margin: 1.5rem auto 4rem;
@@ -695,6 +782,7 @@ body {
   padding: 3.5rem 3.25rem;
   border-color: var(--border-purple-strong);
   position: relative;
+  cursor: pointer;
 }
 
 .stationery-card.is-unfolding {
@@ -725,6 +813,7 @@ body {
   letter-spacing: 0.04em;
   cursor: pointer;
   transition: all 0.25s ease;
+  z-index: 3;
 }
 .reseal-btn:hover {
   color: var(--cream);
@@ -744,6 +833,23 @@ body {
   margin-bottom: 0.5rem;
 }
 
+/* Ink-Fade Segment Transitions */
+.ink-segment {
+  opacity: 0;
+  transform: translateY(10px);
+  filter: blur(2.5px);
+  transition:
+    opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1.25s ease;
+}
+
+.ink-segment.is-ink-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
 .letter-salutation {
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;
@@ -758,10 +864,16 @@ body {
   font-size: 1.35rem;
   line-height: 1.9;
   color: var(--cream);
-  white-space: pre-line;
   padding: 1.5rem 0;
   border-top: 1px solid var(--border-purple);
   border-bottom: 1px solid var(--border-purple);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.letter-paragraph {
+  white-space: pre-line;
 }
 
 .letter-signoff {
@@ -773,6 +885,16 @@ body {
   white-space: pre-line;
   margin-top: 1.5rem;
   text-align: right;
+}
+
+.ink-skip-hint {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--cream-muted);
+  opacity: 0.7;
+  transition: opacity 0.4s ease;
 }
 
 /* REPLY LETTER & WISH LANTERN SECTION */
@@ -1339,11 +1461,62 @@ body {
   z-index: 2;
 }
 
+/* Tablet & Mobile Docked Horizontal Moon Pill (Prevents Overlapping Film Prints) */
+@media (max-width: 1320px) {
+  .tangier-moon-dock {
+    top: auto;
+    bottom: 1.15rem;
+    right: 1.25rem;
+    transform: none;
+    width: auto;
+    min-width: 245px;
+    padding: 0.65rem 1rem;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    text-align: left;
+  }
+  .moon-dock-header {
+    display: none;
+  }
+  .moon-canvas-wrap {
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    flex-shrink: 0;
+  }
+  #tangier-moon-canvas {
+    width: 42px;
+    height: 42px;
+  }
+  .moon-dock-info {
+    gap: 0.1rem;
+  }
+  .moon-date-label {
+    font-size: 0.92rem;
+  }
+  .moon-phase-name {
+    font-size: 0.68rem;
+    margin-top: 0;
+  }
+  .moon-illum-label {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .top-bar {
     padding: 0.9rem 1.25rem;
     flex-wrap: wrap;
     gap: 0.75rem;
+  }
+  .tangier-moon-dock {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 0.95rem;
+    min-width: 260px;
   }
   .envelope-body {
     height: 360px;
