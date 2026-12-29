@@ -4,6 +4,7 @@
   --surface-plum-solid: #1D1528;
   --crimson: #A61C3C;
   --crimson-bright: #C42449;
+  --crimson-deep: #680E23;
   --crimson-glow: rgba(166, 28, 60, 0.32);
   --amber-lantern: #F5B971;
   --cream: #F4EFEA;
@@ -471,7 +472,226 @@ body {
   border-color: var(--border-purple-strong);
 }
 
-/* VIEW 2: DIGITAL LETTER STATIONERY */
+/* VIEW 2A: SEALED VELVET-PLUM ENVELOPE & BREAKABLE CRIMSON WAX SEAL */
+.envelope-stage {
+  max-width: 720px;
+  margin: 1.5rem auto 4rem;
+  perspective: 1600px;
+  transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-stage.is-fading-out {
+  opacity: 0;
+  transform: translateY(-18px) scale(0.97);
+}
+
+.envelope-body {
+  position: relative;
+  height: 410px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border-purple-strong);
+  background: linear-gradient(165deg, rgba(36, 25, 52, 0.88), rgba(19, 14, 29, 0.94));
+  box-shadow:
+    0 28px 70px rgba(4, 6, 14, 0.72),
+    0 0 50px rgba(166, 28, 60, 0.16),
+    inset 0 1px 0 rgba(244, 239, 234, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 2.35rem;
+}
+
+/* Triangular Top Envelope Flap */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 225px;
+  background: linear-gradient(180deg, rgba(48, 33, 69, 0.96), rgba(29, 21, 40, 0.98));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-bottom: 1px solid rgba(186, 148, 230, 0.35);
+  box-shadow: 0 14px 30px rgba(4, 6, 14, 0.55);
+  transform-origin: top center;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.envelope-flap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(244, 239, 234, 0.06), transparent 65%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* Subtle Envelope Fold Seam Lines */
+.envelope-pocket-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(31deg, transparent 49.6%, rgba(186, 148, 230, 0.2) 50%, transparent 50.4%),
+    linear-gradient(-31deg, transparent 49.6%, rgba(186, 148, 230, 0.2) 50%, transparent 50.4%);
+}
+
+/* Breakable Crimson Wax Seal */
+.wax-seal-btn {
+  position: absolute;
+  top: 215px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 112px;
+  height: 112px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 5;
+  padding: 0;
+  outline: none;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wax-seal-btn:hover {
+  transform: translate(-50%, -50%) scale(1.07);
+}
+
+.wax-seal-btn:active {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+.seal-half {
+  position: absolute;
+  inset: 0;
+  border-radius: 52% 48% 51% 49% / 49% 52% 48% 51%;
+  background: radial-gradient(circle at 35% 30%, #D12C53, #A61C3C 58%, #630D21 100%);
+  box-shadow:
+    0 14px 30px rgba(4, 6, 14, 0.72),
+    0 0 28px rgba(166, 28, 60, 0.48),
+    inset 0 2px 5px rgba(255, 225, 230, 0.32),
+    inset 0 -4px 8px rgba(35, 4, 12, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+
+/* Jagged Split Halves for Breaking Animation */
+.seal-left {
+  clip-path: polygon(0 0, 52% 0, 46% 24%, 55% 40%, 44% 58%, 54% 76%, 48% 100%, 0 100%);
+}
+.seal-right {
+  clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 54% 76%, 44% 58%, 55% 40%, 46% 24%);
+}
+
+.seal-rim {
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  border: 2px solid rgba(72, 8, 22, 0.65);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 215, 220, 0.28),
+    0 1px 2px rgba(255, 215, 220, 0.22);
+}
+
+.seal-emboss {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(244, 239, 234, 0.86);
+  text-shadow:
+    0 -1px 1px rgba(55, 5, 16, 0.85),
+    0 1px 1px rgba(255, 215, 220, 0.25);
+  user-select: none;
+}
+
+.seal-crack-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.seal-crack-svg path {
+  fill: none;
+  stroke: #FFF3E2;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(245, 185, 113, 0.95));
+}
+
+/* Cracking & Breaking States */
+.wax-seal-btn.is-cracking {
+  animation: sealTremor 0.22s ease;
+}
+.wax-seal-btn.is-cracking .seal-crack-svg {
+  opacity: 1;
+}
+
+@keyframes sealTremor {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+  25% { transform: translate(-52%, -50%) rotate(-3deg); }
+  75% { transform: translate(-48%, -50%) rotate(3deg); }
+}
+
+.envelope-stage.is-breaking .seal-left {
+  transform: translate(-42px, 28px) rotate(-24deg);
+  opacity: 0;
+}
+.envelope-stage.is-breaking .seal-right {
+  transform: translate(42px, 28px) rotate(24deg);
+  opacity: 0;
+}
+.envelope-stage.is-breaking .seal-crack-svg {
+  opacity: 0;
+}
+.envelope-stage.is-breaking .envelope-flap {
+  transform: rotateX(180deg);
+  opacity: 0.4;
+}
+
+.envelope-front-label {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+}
+.envelope-kicker {
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  color: var(--crimson-bright);
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+.envelope-recipient {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 2.15rem;
+  font-weight: 600;
+  color: var(--cream);
+  margin-bottom: 0.35rem;
+}
+.envelope-prompt {
+  display: inline-block;
+  font-size: 0.78rem;
+  color: var(--cream-muted);
+  letter-spacing: 0.04em;
+  animation: gentlePulse 2.6s ease-in-out infinite;
+}
+
+@keyframes gentlePulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+/* VIEW 2B: DIGITAL LETTER STATIONERY */
 .stationery-card {
   max-width: 740px;
   margin: 1.5rem auto 4rem;
@@ -480,6 +700,42 @@ body {
   border-color: var(--border-purple-strong);
   position: relative;
 }
+
+.stationery-card.is-unfolding {
+  animation: stationeryUnfold 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes stationeryUnfold {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.reseal-btn {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.35rem;
+  background: rgba(11, 14, 23, 0.55);
+  border: 1px solid var(--border-purple);
+  color: var(--cream-muted);
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.reseal-btn:hover {
+  color: var(--cream);
+  border-color: var(--crimson-bright);
+  background: rgba(166, 28, 60, 0.22);
+}
+
 .stationery-card .card-kicker {
   text-align: center;
 }
@@ -1093,8 +1349,19 @@ body {
     flex-wrap: wrap;
     gap: 0.75rem;
   }
+  .envelope-body {
+    height: 360px;
+  }
+  .envelope-flap {
+    height: 195px;
+  }
+  .wax-seal-btn {
+    top: 185px;
+    width: 100px;
+    height: 100px;
+  }
   .stationery-card {
-    padding: 2.25rem 1.5rem;
+    padding: 2.5rem 1.5rem;
   }
   .midnight-toast-card {
     padding: 2.25rem 1.5rem;

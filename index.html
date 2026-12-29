@@ -49,7 +49,7 @@
       <div class="finish-card glass-card">
         <p class="card-kicker">CHAPTER TWO</p>
         <h2>A Letter Waiting at Midnight</h2>
-        <p>When the clock strikes <strong>12:00 AM</strong>, open your New Year's letter, write one back, and release a wish into 2027.</p>
+        <p>When the clock strikes <strong>12:00 AM</strong>, break the wax seal on your New Year's letter, write one back, and release a wish into 2027.</p>
         <button id="enter-letter-btn" class="primary-btn">
           Open 2027 Letter &amp; Wishes →
         </button>
@@ -57,10 +57,44 @@
     </section>
   </main>
 
-  <!-- VIEW 2: DIGITAL LETTER, REPLY LETTER & WISH LANTERN -->
+  <!-- VIEW 2: SEALED ENVELOPE, DIGITAL LETTER, REPLY LETTER & WISH LANTERN -->
   <main id="letter-view" class="view">
-    <!-- 1. Siraje's Digital Letter -->
-    <article class="stationery-card glass-card">
+    <!-- 1A. Closed Velvet-Plum Envelope with Breakable Crimson Wax Seal -->
+    <section id="envelope-wrapper" class="envelope-stage">
+      <div class="envelope-body glass-card">
+        <!-- Triangular Top Envelope Flap -->
+        <div class="envelope-flap" id="envelope-flap"></div>
+        <!-- Subtle Envelope Pocket Seam Lines -->
+        <div class="envelope-pocket-lines"></div>
+
+        <!-- Interactive Crimson Wax Seal -->
+        <button type="button" id="wax-seal-btn" class="wax-seal-btn" aria-label="Break the wax seal to open your letter">
+          <span class="seal-half seal-left">
+            <span class="seal-rim"></span>
+            <span class="seal-emboss">✦ 2027 ✦</span>
+          </span>
+          <span class="seal-half seal-right">
+            <span class="seal-rim"></span>
+            <span class="seal-emboss">✦ 2027 ✦</span>
+          </span>
+          <svg class="seal-crack-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <path d="M62 6 L55 28 L66 47 L52 69 L64 91 L57 114" />
+          </svg>
+        </button>
+
+        <div class="envelope-front-label">
+          <p class="envelope-kicker">TANGIER • JANUARY 1, 2027</p>
+          <p class="envelope-recipient">For Aya</p>
+          <span class="envelope-prompt">Tap the wax seal to break it open</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1B. Unfolded Digital Letter Stationery -->
+    <article id="stationery-card" class="stationery-card glass-card hidden">
+      <button type="button" id="reseal-letter-btn" class="reseal-btn" title="Fold back into envelope">
+        ↻ Seal
+      </button>
       <p class="card-kicker" id="letter-eyebrow">TANGIER • JANUARY 1, 2027</p>
       <h1 id="letter-title">A Letter for 2027</h1>
       <div class="editorial-divider"><span>✦</span></div>

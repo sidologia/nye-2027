@@ -5,9 +5,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const midnightTimestamp = new Date(SITE_CONFIG.schedule.midnightTime).getTime();
 
-  // Persistent local state for Aya's sent reply & released wishes
+  // Persistent local state for Aya's envelope seal, sent reply & released wishes
   const STORAGE_KEY = "aya_nye_2027_keepsake";
   let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    letterUnsealed: false,
     replies: [],
     wishes: []
   };
@@ -364,13 +365,119 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("timelock-modal").classList.add("hidden");
   });
 
-  // --- 4. POPULATE DIGITAL LETTER ---
+  // --- 4. BREAKABLE CRIMSON WAX SEAL & DIGITAL LETTER ---
   const letterCfg = SITE_CONFIG.letter;
   document.getElementById("letter-eyebrow").textContent = letterCfg.eyebrow;
   document.getElementById("letter-title").textContent = letterCfg.title;
   document.getElementById("letter-salutation").textContent = letterCfg.salutation;
   document.getElementById("letter-body").textContent = letterCfg.body;
   document.getElementById("letter-signoff").textContent = letterCfg.signOff;
+
+  const envelopeStage = document.getElementById("envelope-wrapper");
+  const waxSealBtn = document.getElementById("wax-seal-btn");
+  const stationeryCard = document.getElementById("stationery-card");
+  const resealBtn = document.getElementById("reseal-letter-btn");
+  let isBreakingSeal = false;
+
+  function syncEnvelopeState() {
+    if (state.letterUnsealed) {
+      envelopeStage.classList.add("hidden");
+      stationeryCard.classList.remove("hidden");
+    } else {
+      envelopeStage.classList.remove("hidden", "is-breaking", "is-fading-out");
+      waxSealBtn.classList.remove("is-cracking");
+      stationeryCard.classList.add("hidden");
+      stationeryCard.classList.remove("is-unfolding");
+    }
+  }
+
+  function spawnSealSparks(x, y) {
+    const canvas = document.getElementById("fireworks-canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const sparkColors = ["#C42449", "#A61C3C", "#F5B971", "#F4EFEA"];
+    const sparks = Array.from({ length: 34 }, () => {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 4.5 + 1.4;
+      return {
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.2,
+        alpha: 1,
+        size: Math.random() * 2.6 + 1.4,
+        color: sparkColors[Math.floor(Math.random() * sparkColors.length)]
+      };
+    });
+
+    function animateSparks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      sparks.forEach((s) => {
+        if (s.alpha <= 0) return;
+        alive = true;
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.08;
+        s.alpha -= 0.022;
+        ctx.globalAlpha = Math.max(0, s.alpha);
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      if (alive) {
+        requestAnimationFrame(animateSparks);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    animateSparks();
+  }
+
+  waxSealBtn.addEventListener("click", () => {
+    if (isBreakingSeal) return;
+    isBreakingSeal = true;
+
+    const sealRect = waxSealBtn.getBoundingClientRect();
+    const centerX = sealRect.left + sealRect.width / 2;
+    const centerY = sealRect.top + sealRect.height / 2;
+
+    // Step 1: Crack line appears with a brief tremor
+    waxSealBtn.classList.add("is-cracking");
+
+    // Step 2: Split the crimson seal in half, flip the envelope flap & emit sparks
+    setTimeout(() => {
+      envelopeStage.classList.add("is-breaking");
+      spawnSealSparks(centerX, centerY);
+    }, 200);
+
+    // Step 3: Fade out envelope & unfold the letter stationery
+    setTimeout(() => {
+      envelopeStage.classList.add("is-fading-out");
+    }, 680);
+
+    setTimeout(() => {
+      state.letterUnsealed = true;
+      saveState();
+      envelopeStage.classList.add("hidden");
+      envelopeStage.classList.remove("is-breaking", "is-fading-out");
+      waxSealBtn.classList.remove("is-cracking");
+      stationeryCard.classList.remove("hidden");
+      stationeryCard.classList.add("is-unfolding");
+      isBreakingSeal = false;
+    }, 1050);
+  });
+
+  resealBtn.addEventListener("click", () => {
+    state.letterUnsealed = false;
+    saveState();
+    syncEnvelopeState();
+  });
 
   // --- 5. REMOTE DELIVERY HELPER (WEB3FORMS) ---
   async function sendToInbox(subject, messageBody) {
@@ -704,6 +811,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Boot
+  syncEnvelopeState();
   initLanternCanvas();
   renderSavedReplyUI();
   renderSkyArchive();
