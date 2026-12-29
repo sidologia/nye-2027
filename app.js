@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   const urlParams = new URLSearchParams(window.location.search);
   const isPreview = urlParams.get("preview") === "true";
+  const isMidnightPreview = urlParams.get("midnight") === "true";
 
   const midnightTimestamp = new Date(SITE_CONFIG.schedule.midnightTime).getTime();
 
@@ -18,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function isMidnightReached() {
-    return isPreview || Date.now() >= midnightTimestamp;
+    return isPreview || isMidnightPreview || Date.now() >= midnightTimestamp;
   }
 
   // --- 0. GENTLE SCROLL FADE-IN OBSERVER ---
@@ -38,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
     scrollObserver.observe(el);
   });
 
-  // --- 1. MIDNIGHT COUNTDOWN & AUTO-UNLOCK ---
+  // --- 1. MIDNIGHT COUNTDOWN, FULLSCREEN TOAST & FIREWORKS ---
   let midnightCelebrated = false;
 
   function updateTimers() {
@@ -48,8 +49,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const modalTimerEl = document.getElementById("modal-timer");
     const lockIcon = document.getElementById("letter-lock-icon");
     const timelockModal = document.getElementById("timelock-modal");
+    const midnightToastModal = document.getElementById("midnight-toast-modal");
 
-    if (now < midnightTimestamp) {
+    if (!isMidnightPreview && now < midnightTimestamp) {
       const diff = midnightTimestamp - now;
       const formatted = formatDuration(diff);
       labelEl.textContent = "Midnight in";
@@ -61,13 +63,16 @@ document.addEventListener("DOMContentLoaded", () => {
       timerEl.textContent = "Happy New Year 2027 ✦";
       lockIcon.textContent = "✦";
 
+      // Triggers live at 00:00:00 AND immediately if she opens the site after 12:00 AM
       if (!midnightCelebrated) {
         midnightCelebrated = true;
-        launchFireworks(15000);
+        launchFireworks(16000);
 
-        if (!timelockModal.classList.contains("hidden")) {
+        if (timelockModal && !timelockModal.classList.contains("hidden")) {
           timelockModal.classList.add("hidden");
-          switchView("letter");
+        }
+        if (midnightToastModal) {
+          midnightToastModal.classList.remove("hidden");
         }
       }
     }
@@ -83,6 +88,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   setInterval(updateTimers, 1000);
   updateTimers();
+
+  // Midnight Toast Overlay Actions
+  const midnightToastModal = document.getElementById("midnight-toast-modal");
+  document.getElementById("toast-open-letter-btn").addEventListener("click", () => {
+    midnightToastModal.classList.add("hidden");
+    switchView("letter");
+  });
+  document.getElementById("toast-explore-archive-btn").addEventListener("click", () => {
+    midnightToastModal.classList.add("hidden");
+  });
+  document.getElementById("close-midnight-toast").addEventListener("click", () => {
+    midnightToastModal.classList.add("hidden");
+  });
+  midnightToastModal.addEventListener("click", (e) => {
+    if (e.target === midnightToastModal) midnightToastModal.classList.add("hidden");
+  });
 
   // --- 2. LOAD CURATED 7 FILM PRINTS FROM OUR-MAP REPO ---
   async function loadRoadmap() {
