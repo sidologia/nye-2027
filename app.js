@@ -23,7 +23,265 @@ document.addEventListener("DOMContentLoaded", () => {
     return isPreview || isMidnightPreview || Date.now() >= midnightTimestamp;
   }
 
-  // --- 0. GENTLE SCROLL FADE-IN OBSERVER ---
+  // --- 0A. ZERO-FILE PROCEDURAL AMBIENT SOUNDTRACK (WEB AUDIO API) ---
+  const AmbientSound = (() => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    let masterGain = null;
+    let echoInput = null;
+    let isRunning = false;
+    let chordTimer = null;
+    let bellTimer = null;
+    let chordStep = 0;
+
+    // Warm twilight progression: Fmaj7 -> Em7 -> Dm9 -> Cmaj7
+    const CHORDS = [
+      [174.61, 220.0, 261.63, 329.63],
+      [164.81, 196.0, 246.94, 293.66],
+      [146.83, 174.61, 220.0, 261.63, 329.63],
+      [130.81, 196.0, 246.94, 329.63]
+    ];
+
+    // Delicate upper-register music-box notes
+    const BELL_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77, 1046.5];
+
+    function initGraph() {
+      if (ctx || !AudioCtx) return;
+      ctx = new AudioCtx();
+
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -20;
+      compressor.knee.value = 18;
+      compressor.ratio.value = 4;
+      compressor.attack.value = 0.02;
+      compressor.release.value = 0.25;
+
+      masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      masterGain.connect(compressor);
+      compressor.connect(ctx.destination);
+
+      // Warm stereo-feel echo bus
+      const delay = ctx.createDelay(2.0);
+      delay.delayTime.value = 0.44;
+
+      const echoFilter = ctx.createBiquadFilter();
+      echoFilter.type = "lowpass";
+      echoFilter.frequency.value = 1350;
+
+      const feedback = ctx.createGain();
+      feedback.gain.value = 0.34;
+
+      const wetGain = ctx.createGain();
+      wetGain.gain.value = 0.32;
+
+      echoInput = ctx.createGain();
+      echoInput.gain.value = 1;
+      echoInput.connect(delay);
+      delay.connect(echoFilter);
+      echoFilter.connect(feedback);
+      feedback.connect(delay);
+      echoFilter.connect(wetGain);
+      wetGain.connect(masterGain);
+
+      // Subtle Tangier coastal night breeze layer
+      const bufferSize = ctx.sampleRate * 3;
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      noise.loop = true;
+
+      const breezeFilter = ctx.createBiquadFilter();
+      breezeFilter.type = "bandpass";
+      breezeFilter.frequency.value = 310;
+      breezeFilter.Q.value = 1.8;
+
+      const lfo = ctx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.value = 0.08;
+      const lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = 95;
+      lfo.connect(lfoDepth);
+      lfoDepth.connect(breezeFilter.frequency);
+
+      const breezeGain = ctx.createGain();
+      breezeGain.gain.value = 0.014;
+
+      noise.connect(breezeFilter);
+      breezeFilter.connect(breezeGain);
+      breezeGain.connect(masterGain);
+
+      noise.start();
+      lfo.start();
+    }
+
+    function playFeltChord(freqs) {
+      if (!ctx || ctx.state !== "running") return;
+      const now = ctx.currentTime;
+      const duration = 8.4;
+
+      freqs.forEach((freq, idx) => {
+        const voiceGain = ctx.createGain();
+        const perNoteGain = 0.065 / Math.sqrt(freqs.length);
+        voiceGain.gain.setValueAtTime(0.0001, now);
+        voiceGain.gain.linearRampToValueAtTime(perNoteGain, now + 2.3);
+        voiceGain.gain.setValueAtTime(perNoteGain, now + duration - 3.1);
+        voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(480, now);
+        filter.frequency.linearRampToValueAtTime(640, now + 3.0);
+        filter.frequency.linearRampToValueAtTime(420, now + duration);
+
+        const oscA = ctx.createOscillator();
+        oscA.type = "sine";
+        oscA.frequency.value = freq;
+        oscA.detune.value = idx % 2 === 0 ? -4 : 4;
+
+        const oscB = ctx.createOscillator();
+        oscB.type = "triangle";
+        oscB.frequency.value = freq;
+        oscB.detune.value = idx % 2 === 0 ? 5 : -5;
+
+        const subGain = ctx.createGain();
+        subGain.gain.value = 0.35;
+
+        oscA.connect(filter);
+        oscB.connect(subGain);
+        subGain.connect(filter);
+        filter.connect(voiceGain);
+        voiceGain.connect(masterGain);
+        voiceGain.connect(echoInput);
+
+        oscA.start(now);
+        oscB.start(now);
+        oscA.stop(now + duration + 0.05);
+        oscB.stop(now + duration + 0.05);
+      });
+    }
+
+    function pluckMusicBoxNote(freq, volume = 0.032) {
+      if (!ctx || ctx.state !== "running") return;
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      const overtone = ctx.createOscillator();
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(freq * 2, now);
+
+      const overtoneGain = ctx.createGain();
+      overtoneGain.gain.setValueAtTime(volume * 0.22, now);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(volume, now + 0.03);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+
+      osc.connect(env);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(env);
+      env.connect(masterGain);
+      env.connect(echoInput);
+
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + 2.7);
+      overtone.stop(now + 2.7);
+    }
+
+    function startLoops() {
+      if (isRunning) return;
+      isRunning = true;
+
+      playFeltChord(CHORDS[chordStep]);
+      chordStep = (chordStep + 1) % CHORDS.length;
+
+      chordTimer = setInterval(() => {
+        if (document.hidden) return;
+        playFeltChord(CHORDS[chordStep]);
+        chordStep = (chordStep + 1) % CHORDS.length;
+      }, 6800);
+
+      bellTimer = setInterval(() => {
+        if (document.hidden || Math.random() < 0.25) return;
+        const note = BELL_NOTES[Math.floor(Math.random() * BELL_NOTES.length)];
+        pluckMusicBoxNote(note, 0.026);
+      }, 4200);
+    }
+
+    function unlockAndFadeIn() {
+      initGraph();
+      if (!ctx) return;
+
+      const begin = () => {
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
+        masterGain.gain.exponentialRampToValueAtTime(0.16, now + 3.2);
+        startLoops();
+      };
+
+      if (ctx.state === "suspended") {
+        ctx.resume().then(begin).catch(() => {});
+      } else if (ctx.state === "running") {
+        begin();
+      }
+    }
+
+    function playChimeSequence(notes, spacingSec = 0.14, volume = 0.045) {
+      unlockAndFadeIn();
+      if (!ctx) return;
+      notes.forEach((freq, i) => {
+        setTimeout(() => pluckMusicBoxNote(freq, volume), i * spacingSec * 1000);
+      });
+    }
+
+    // Attempt immediate start; also bind to first user gesture anywhere on the page
+    unlockAndFadeIn();
+    const gestureEvents = ["pointerdown", "touchstart", "keydown", "click"];
+    function onFirstGesture() {
+      unlockAndFadeIn();
+      if (ctx && ctx.state === "running") {
+        gestureEvents.forEach((evt) =>
+          window.removeEventListener(evt, onFirstGesture, true)
+        );
+      }
+    }
+    gestureEvents.forEach((evt) =>
+      window.addEventListener(evt, onFirstGesture, { capture: true, passive: true })
+    );
+
+    // Gently fade down when tab is in the background and restore when active
+    document.addEventListener("visibilitychange", () => {
+      if (!ctx || !masterGain || ctx.state !== "running") return;
+      const now = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
+      if (document.hidden) {
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.0);
+      } else {
+        masterGain.gain.exponentialRampToValueAtTime(0.16, now + 1.8);
+      }
+    });
+
+    return {
+      playSealChime: () => playChimeSequence([523.25, 659.25, 783.99, 987.77, 1174.66], 0.12, 0.05),
+      playLanternChime: () => playChimeSequence([783.99, 1174.66], 0.18, 0.045),
+      playMidnightChime: () => playChimeSequence([523.25, 783.99, 987.77, 1318.51], 0.22, 0.05)
+    };
+  })();
+
+  // --- 0B. GENTLE SCROLL FADE-IN OBSERVER ---
   const scrollObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -68,6 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!midnightCelebrated) {
         midnightCelebrated = true;
         launchFireworks(16000);
+        AmbientSound.playMidnightChime();
 
         if (timelockModal && !timelockModal.classList.contains("hidden")) {
           timelockModal.classList.add("hidden");
@@ -447,16 +706,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const centerX = sealRect.left + sealRect.width / 2;
     const centerY = sealRect.top + sealRect.height / 2;
 
-    // Step 1: Crack line appears with a brief tremor
     waxSealBtn.classList.add("is-cracking");
+    AmbientSound.playSealChime();
 
-    // Step 2: Split the crimson seal in half, flip the envelope flap & emit sparks
     setTimeout(() => {
       envelopeStage.classList.add("is-breaking");
       spawnSealSparks(centerX, centerY);
     }, 200);
 
-    // Step 3: Fade out envelope & unfold the letter stationery
     setTimeout(() => {
       envelopeStage.classList.add("is-fading-out");
     }, 680);
@@ -641,6 +898,7 @@ document.addEventListener("DOMContentLoaded", () => {
     state.wishes.push({ text, timeLabel, fullTimestamp });
     saveState();
     spawnSkyLantern(text, true);
+    AmbientSound.playLanternChime();
     renderSkyArchive();
 
     await sendToInbox(

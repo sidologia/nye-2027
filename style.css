@@ -503,7 +503,6 @@ body {
   padding-bottom: 2.35rem;
 }
 
-/* Triangular Top Envelope Flap */
 .envelope-flap {
   position: absolute;
   top: 0;
@@ -528,7 +527,6 @@ body {
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
-/* Subtle Envelope Fold Seam Lines */
 .envelope-pocket-lines {
   position: absolute;
   inset: 0;
@@ -580,7 +578,6 @@ body {
   transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
 }
 
-/* Jagged Split Halves for Breaking Animation */
 .seal-left {
   clip-path: polygon(0 0, 52% 0, 46% 24%, 55% 40%, 44% 58%, 54% 76%, 48% 100%, 0 100%);
 }
@@ -628,7 +625,6 @@ body {
   filter: drop-shadow(0 0 6px rgba(245, 185, 113, 0.95));
 }
 
-/* Cracking & Breaking States */
 .wax-seal-btn.is-cracking {
   animation: sealTremor 0.22s ease;
 }
