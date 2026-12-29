@@ -4,16 +4,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const midnightTimestamp = new Date(SITE_CONFIG.schedule.midnightTime).getTime();
 
-  // Persistent state in localStorage
-  const STORAGE_KEY = "aya_nye_2027_unlocks";
+  // Persistent local state for Aya's sent reply & released wishes
+  const STORAGE_KEY = "aya_nye_2027_keepsake";
   let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-    unlockedGifts: [],
-    postLetterUnlocked: false
+    replies: [],
+    wishes: []
   };
+  if (!Array.isArray(state.replies)) state.replies = [];
+  if (!Array.isArray(state.wishes)) state.wishes = [];
 
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    updateProgressUI();
   }
 
   function isMidnightReached() {
@@ -45,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const labelEl = document.getElementById("countdown-label");
     const timerEl = document.getElementById("countdown-timer");
     const modalTimerEl = document.getElementById("modal-timer");
-    const lockIcon = document.getElementById("gifts-lock-icon");
+    const lockIcon = document.getElementById("letter-lock-icon");
     const timelockModal = document.getElementById("timelock-modal");
 
     if (now < midnightTimestamp) {
@@ -66,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!timelockModal.classList.contains("hidden")) {
           timelockModal.classList.add("hidden");
-          switchView("gifts");
+          switchView("letter");
         }
       }
     }
@@ -83,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(updateTimers, 1000);
   updateTimers();
 
-  // --- 2. LOAD CURATED FILM PRINTS FROM OUR-MAP REPO ---
+  // --- 2. LOAD CURATED 7 FILM PRINTS FROM OUR-MAP REPO ---
   async function loadRoadmap() {
     const timeline = document.getElementById("polaroid-timeline");
     const loader = document.getElementById("roadmap-loader");
@@ -185,20 +186,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function openPhotoZoom(photo, frameNum, itemEl, printEl) {
-    // 1. Highlight clicked print and dim surroundings briefly before focusing
     activeTimelineItem = itemEl;
     activePrintEl = printEl;
     timelineEl.classList.add("has-focused");
     itemEl.classList.add("is-selected-item");
     printEl.classList.add("is-launching");
 
-    // 2. Capture exact origin coordinates so the 3D print flies in from this spot
     const rect = printEl.getBoundingClientRect();
     const originX = rect.left + rect.width / 2 - window.innerWidth / 2;
     const originY = rect.top + rect.height / 2 - window.innerHeight / 2;
     const originScale = Math.min(rect.width / 420, 0.82);
 
-    // 3. Populate front & back faces
     document.getElementById("zoom-img").src = photo.displayUrl;
     document.getElementById("zoom-date").textContent = photo.formattedDate;
     document.getElementById("zoom-caption").textContent = photo.caption || "";
@@ -209,8 +207,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("zoom-back-note").textContent =
       photo.backNote || photo.caption || "Another favorite moment from our 2026 story.";
 
-    // 4. Reset rotation & set origin offset
-    rotY = -16; // Slight 3D preview angle during entrance
+    rotY = -16;
     rotX = 4;
     applyCardTransform(false);
 
@@ -219,7 +216,6 @@ document.addEventListener("DOMContentLoaded", () => {
     stage3d.style.setProperty("--origin-scale", `${originScale}`);
     stage3d.classList.add("is-entering");
 
-    // 5. Open modal after brief launch beat and glide into center focus
     setTimeout(() => {
       photoModal.classList.remove("hidden");
       requestAnimationFrame(() => {
@@ -244,7 +240,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (activePrintEl) activePrintEl.classList.remove("is-launching");
   }
 
-  // Hold & drag (or stationary hold) to spin the print in 3D
   card3d.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     isHolding = true;
@@ -256,7 +251,6 @@ document.addEventListener("DOMContentLoaded", () => {
     card3d.setPointerCapture(e.pointerId);
     applyCardTransform(false);
 
-    // If held stationary for >280ms, gently spin like a turntable until released
     clearTimeout(holdTimer);
     holdTimer = setTimeout(() => {
       if (!isHolding || hasDragged) return;
@@ -302,7 +296,6 @@ document.addEventListener("DOMContentLoaded", () => {
       card3d.releasePointerCapture(e.pointerId);
     }
 
-    // Settle cleanly onto whichever side (front or back) is facing forward
     rotY = Math.round(rotY / 180) * 180;
     rotX = 0;
     applyCardTransform(true);
@@ -324,7 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- 3. VIEW NAVIGATION & 12:00 AM TIME GATE ---
   function switchView(viewName) {
-    if (viewName === "gifts" && !isMidnightReached()) {
+    if (viewName === "letter" && !isMidnightReached()) {
       document.getElementById("timelock-modal").classList.remove("hidden");
       return;
     }
@@ -332,214 +325,302 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
 
-    if (viewName === "gifts") {
-      document.getElementById("gifts-view").classList.add("active");
-      document.getElementById("tab-gifts").classList.add("active");
+    if (viewName === "letter") {
+      document.getElementById("letter-view").classList.add("active");
+      document.getElementById("tab-letter").classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       document.getElementById("roadmap-view").classList.add("active");
       document.getElementById("tab-roadmap").classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
 
   document.getElementById("tab-roadmap").addEventListener("click", () => switchView("roadmap"));
-  document.getElementById("tab-gifts").addEventListener("click", () => switchView("gifts"));
-  document.getElementById("enter-gifts-btn").addEventListener("click", () => switchView("gifts"));
+  document.getElementById("tab-letter").addEventListener("click", () => switchView("letter"));
+  document.getElementById("enter-letter-btn").addEventListener("click", () => switchView("letter"));
   document.getElementById("close-modal-btn").addEventListener("click", () => {
     document.getElementById("timelock-modal").classList.add("hidden");
   });
 
-  // --- 4. GIFTS, KEYCODES & VIDEO THEATER ---
-  const player = document.getElementById("main-player");
-  const playerBadge = document.getElementById("player-badge");
-  const playerTitle = document.getElementById("player-title");
-  const playerSubtitle = document.getElementById("player-subtitle");
+  // --- 4. POPULATE DIGITAL LETTER ---
+  const letterCfg = SITE_CONFIG.letter;
+  document.getElementById("letter-eyebrow").textContent = letterCfg.eyebrow;
+  document.getElementById("letter-title").textContent = letterCfg.title;
+  document.getElementById("letter-salutation").textContent = letterCfg.salutation;
+  document.getElementById("letter-body").textContent = letterCfg.body;
+  document.getElementById("letter-signoff").textContent = letterCfg.signOff;
 
-  function loadVideoIntoTheater(badge, title, subtitle, src, cardId, autoplay = false) {
-    playerBadge.textContent = badge;
-    playerTitle.textContent = title;
-    playerSubtitle.textContent = subtitle;
-    player.src = src;
-    if (autoplay) player.play().catch(() => {});
+  // --- 5. REMOTE DELIVERY HELPER (WEB3FORMS) ---
+  async function sendToInbox(subject, messageBody) {
+    const key = SITE_CONFIG.delivery?.web3formsKey;
+    if (!key || key === "YOUR_WEB3FORMS_ACCESS_KEY") {
+      console.info(`[Saved Locally — Add Web3Forms key in config.js]\n${subject}\n\n${messageBody}`);
+      return true;
+    }
 
-    document.querySelectorAll(".quest-card").forEach((c) => c.classList.remove("active-card"));
-    const activeCard = document.getElementById(cardId);
-    if (activeCard) activeCard.classList.add("active-card");
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          access_key: key,
+          subject,
+          from_name: `${SITE_CONFIG.delivery.senderName || "Aya"} (2026–2027 Keepsake)`,
+          message: messageBody
+        })
+      });
+      return res.ok;
+    } catch (err) {
+      console.warn("Delivery request failed:", err);
+      return false;
+    }
   }
 
-  loadVideoIntoTheater(
-    "PROLOGUE",
-    SITE_CONFIG.introVideo.title,
-    SITE_CONFIG.introVideo.subtitle,
-    SITE_CONFIG.introVideo.src,
-    "card-intro",
-    false
-  );
+  // --- 6. AYA'S REPLY LETTER CONTROLLER ---
+  const replyForm = document.getElementById("reply-form");
+  const replyInput = document.getElementById("reply-input");
+  const replyCharCount = document.getElementById("reply-char-count");
+  const replyStatus = document.getElementById("reply-status");
+  const sendReplyBtn = document.getElementById("send-reply-btn");
+  const replySentBox = document.getElementById("reply-sent-box");
+  const sentReplyPreview = document.getElementById("sent-reply-preview");
+  const replySavedBadge = document.getElementById("reply-saved-badge");
 
-  document.querySelector('[data-type="intro"]').addEventListener("click", () => {
-    loadVideoIntoTheater(
-      "PROLOGUE",
-      SITE_CONFIG.introVideo.title,
-      SITE_CONFIG.introVideo.subtitle,
-      SITE_CONFIG.introVideo.src,
-      "card-intro",
-      true
+  const recipientName = SITE_CONFIG.delivery?.recipientName || "Siraje";
+  document.getElementById("reply-card-heading").textContent = `Write a Letter Back to ${recipientName}`;
+  sendReplyBtn.textContent = `Send Letter to ${recipientName} ✉`;
+
+  replyInput.addEventListener("input", () => {
+    replyCharCount.textContent = `${replyInput.value.length} / 4000`;
+    replyStatus.textContent = "";
+  });
+
+  function renderSavedReplyUI() {
+    if (!state.replies.length) return;
+    const latest = state.replies[state.replies.length - 1];
+    replySavedBadge.classList.remove("hidden");
+    replyForm.classList.add("hidden");
+    sentReplyPreview.textContent = latest.text;
+    replySentBox.classList.remove("hidden");
+  }
+
+  replyForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = replyInput.value.trim();
+    if (!text) {
+      replyStatus.textContent = "Write a few words before sending.";
+      replyForm.classList.remove("shake");
+      void replyForm.offsetWidth;
+      replyForm.classList.add("shake");
+      return;
+    }
+
+    sendReplyBtn.disabled = true;
+    sendReplyBtn.textContent = "Sending Letter...";
+
+    const timestamp = new Date().toISOString();
+    const sender = SITE_CONFIG.delivery?.senderName || "Aya";
+
+    await sendToInbox(
+      `✉ New 2027 Reply Letter from ${sender}`,
+      `Sent at: ${timestamp}\n\n${text}`
     );
+
+    state.replies.push({ text, timestamp });
+    saveState();
+
+    replyInput.value = "";
+    replyCharCount.textContent = "0 / 4000";
+    sendReplyBtn.disabled = false;
+    sendReplyBtn.textContent = `Send Letter to ${recipientName} ✉`;
+    renderSavedReplyUI();
   });
 
-  function attemptGiftUnlock(id) {
-    const gift = SITE_CONFIG.gifts.find((g) => g.id === id);
-    const input = document.getElementById(`input-gift-${id}`);
-    const err = document.getElementById(`err-gift-${id}`);
+  document.getElementById("write-another-reply-btn").addEventListener("click", () => {
+    replySentBox.classList.add("hidden");
+    replyForm.classList.remove("hidden");
+    replyInput.focus();
+  });
 
-    if (input.value.trim().toUpperCase() === gift.keycode.trim().toUpperCase()) {
-      state.unlockedGifts.push(id);
-      saveState();
-      renderGiftCards();
-      loadVideoIntoTheater(gift.label.toUpperCase(), gift.videoTitle, "Unlocked", gift.videoSrc, `card-gift-${id}`, true);
-    } else {
-      err.textContent = "Wrong keycode — check inside the gift again.";
-      const card = document.getElementById(`card-gift-${id}`);
-      card.classList.remove("shake");
-      void card.offsetWidth;
-      card.classList.add("shake");
-    }
+  // --- 7. WISH LANTERN CONTROLLER & FLOATING SKY CANVAS ---
+  const wishInput = document.getElementById("wish-input");
+  const wishCharCount = document.getElementById("wish-char-count");
+  const wishStatus = document.getElementById("wish-status");
+  const releaseBtn = document.getElementById("release-lantern-btn");
+  const lanternCountBadge = document.getElementById("lantern-count-badge");
+
+  wishInput.addEventListener("input", () => {
+    wishCharCount.textContent = `${wishInput.value.length} / 320`;
+    wishStatus.textContent = "";
+  });
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
-  function renderGiftCards() {
-    const container = document.getElementById("gifts-list");
-    container.innerHTML = "";
+  function renderSkyArchive() {
+    const archiveBox = document.getElementById("sky-archive-box");
+    const listEl = document.getElementById("sky-lantern-list");
 
-    SITE_CONFIG.gifts.forEach((gift) => {
-      const isUnlocked = state.unlockedGifts.includes(gift.id);
-      const card = document.createElement("div");
-      card.className = `quest-card glass-card ${isUnlocked ? "unlocked" : ""}`;
-      card.id = `card-gift-${gift.id}`;
+    if (!state.wishes.length) {
+      archiveBox.classList.add("hidden");
+      return;
+    }
 
-      card.innerHTML = `
-        <div class="card-top">
-          <span class="step-num">${gift.label}</span>
-          <span class="status-tag">${isUnlocked ? "Unlocked" : "Locked"}</span>
-        </div>
-        <h4>${isUnlocked ? gift.videoTitle : `Unlock ${gift.label}`}</h4>
-        ${
-          isUnlocked
-            ? `<button class="watch-btn" data-gift-id="${gift.id}">▶ Watch ${gift.label} Video</button>`
-            : `
-              <p class="hint-text">${gift.hint}</p>
-              <div class="input-row">
-                <input type="text" id="input-gift-${gift.id}" placeholder="Keycode..." autocomplete="off" />
-                <button class="unlock-btn" data-unlock-id="${gift.id}">Unlock</button>
-              </div>
-              <span class="error-msg" id="err-gift-${gift.id}"></span>
-            `
-        }
+    lanternCountBadge.classList.remove("hidden");
+    lanternCountBadge.textContent = `${state.wishes.length} Lit`;
+    archiveBox.classList.remove("hidden");
+    listEl.innerHTML = "";
+
+    [...state.wishes].reverse().forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "sky-lantern-item";
+      row.innerHTML = `
+        <p>“${escapeHtml(item.text)}”</p>
+        <span>✦ ${item.timeLabel}</span>
       `;
-
-      container.appendChild(card);
+      listEl.appendChild(row);
     });
+  }
 
-    container.querySelectorAll("[data-unlock-id]").forEach((btn) => {
-      const id = Number(btn.dataset.unlockId);
-      btn.addEventListener("click", () => attemptGiftUnlock(id));
-      const input = document.getElementById(`input-gift-${id}`);
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") attemptGiftUnlock(id);
+  releaseBtn.addEventListener("click", async () => {
+    const text = wishInput.value.trim();
+    if (!text) {
+      wishStatus.textContent = "Write a wish before lighting your lantern.";
+      const composer = document.getElementById("lantern-composer");
+      composer.classList.remove("shake");
+      void composer.offsetWidth;
+      composer.classList.add("shake");
+      return;
+    }
+
+    releaseBtn.disabled = true;
+    releaseBtn.textContent = "Lighting Lantern...";
+
+    const now = new Date();
+    const timeLabel = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const fullTimestamp = now.toISOString();
+    const sender = SITE_CONFIG.delivery?.senderName || "Aya";
+
+    state.wishes.push({ text, timeLabel, fullTimestamp });
+    saveState();
+    spawnSkyLantern(text, true);
+    renderSkyArchive();
+
+    await sendToInbox(
+      `✦ New 2027 Wish Lantern from ${sender}`,
+      `Released at: ${fullTimestamp}\n\n2027 Wish:\n“${text}”`
+    );
+
+    wishInput.value = "";
+    wishCharCount.textContent = "0 / 320";
+    wishStatus.textContent = "Your lantern is rising into 2027 ✦";
+    releaseBtn.disabled = false;
+    releaseBtn.textContent = "Light & Release Lantern ✦";
+  });
+
+  const skyLanterns = [];
+  function spawnSkyLantern(text = "", freshRelease = false) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    skyLanterns.push({
+      x: freshRelease ? w * 0.5 + (Math.random() - 0.5) * 140 : Math.random() * w,
+      y: freshRelease ? h * 0.78 : Math.random() * h,
+      vy: freshRelease ? 1.2 : 0.35 + Math.random() * 0.35,
+      scale: freshRelease ? 1.15 : 0.6 + Math.random() * 0.45,
+      phase: Math.random() * Math.PI * 2,
+      swaySpeed: 0.008 + Math.random() * 0.008,
+      label: text.length > 34 ? text.slice(0, 34) + "…" : text
+    });
+  }
+
+  function initLanternCanvas() {
+    const canvas = document.getElementById("lanterns-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    state.wishes.forEach((w) => spawnSkyLantern(w.text, false));
+
+    function drawLantern(l) {
+      ctx.save();
+      ctx.translate(l.x, l.y);
+      ctx.scale(l.scale, l.scale);
+
+      const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 68);
+      halo.addColorStop(0, "rgba(245, 185, 113, 0.32)");
+      halo.addColorStop(0.5, "rgba(166, 28, 60, 0.14)");
+      halo.addColorStop(1, "rgba(11, 14, 23, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, 68, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bodyGrad = ctx.createLinearGradient(0, -24, 0, 22);
+      bodyGrad.addColorStop(0, "rgba(244, 239, 234, 0.88)");
+      bodyGrad.addColorStop(0.65, "rgba(245, 185, 113, 0.86)");
+      bodyGrad.addColorStop(1, "rgba(166, 28, 60, 0.82)");
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.moveTo(-11, -24);
+      ctx.quadraticCurveTo(-18, -4, -10, 22);
+      ctx.lineTo(10, 22);
+      ctx.quadraticCurveTo(18, -4, 11, -24);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#FFFDF9";
+      ctx.beginPath();
+      ctx.arc(0, 13, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (l.label) {
+        ctx.font = "italic 13px 'Cormorant Garamond', serif";
+        ctx.fillStyle = "rgba(244, 239, 234, 0.65)";
+        ctx.textAlign = "center";
+        ctx.fillText(l.label, 0, 40);
+      }
+
+      ctx.restore();
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      skyLanterns.forEach((l) => {
+        l.phase += l.swaySpeed;
+        l.x += Math.sin(l.phase) * 0.45;
+        l.y -= l.vy;
+        if (l.vy > 0.48) l.vy *= 0.992;
+
+        if (l.y < -80) {
+          l.y = canvas.height + 70;
+          l.x = Math.random() * canvas.width;
+        }
+        drawLantern(l);
       });
-    });
 
-    container.querySelectorAll("[data-gift-id]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = Number(btn.dataset.giftId);
-        const gift = SITE_CONFIG.gifts.find((g) => g.id === id);
-        loadVideoIntoTheater(gift.label.toUpperCase(), gift.videoTitle, "", gift.videoSrc, `card-gift-${id}`, true);
-      });
-    });
-
-    updateLetterCardUI();
-    updateProgressUI();
-  }
-
-  // --- 5. LETTER & POST-LETTER VIDEO ---
-  const letterCfg = SITE_CONFIG.letterSection;
-  document.getElementById("letter-heading").textContent = letterCfg.title;
-  document.getElementById("post-letter-prompt").textContent = letterCfg.postLetterPrompt;
-  document.getElementById("modal-letter-title").textContent = letterCfg.title;
-  document.getElementById("modal-letter-body").textContent = letterCfg.letterText;
-
-  function updateLetterCardUI() {
-    const allGiftsDone = state.unlockedGifts.length >= SITE_CONFIG.gifts.length;
-    const readBtn = document.getElementById("read-letter-btn");
-    const unlockArea = document.getElementById("letter-unlock-area");
-    const watchFinalBtn = document.getElementById("watch-post-letter-btn");
-    const statusTag = document.getElementById("letter-status");
-    const card = document.getElementById("card-letter");
-
-    if (allGiftsDone && letterCfg.showDigitalLetter) {
-      readBtn.classList.remove("hidden");
+      requestAnimationFrame(loop);
     }
 
-    if (state.postLetterUnlocked) {
-      card.classList.add("unlocked");
-      statusTag.textContent = "Unlocked";
-      unlockArea.classList.add("hidden");
-      watchFinalBtn.classList.remove("hidden");
-    } else if (allGiftsDone) {
-      statusTag.textContent = "Ready";
-    }
+    loop();
   }
 
-  document.getElementById("read-letter-btn").addEventListener("click", () => {
-    document.getElementById("letter-modal").classList.remove("hidden");
-  });
-  document.getElementById("close-letter-modal").addEventListener("click", () => {
-    document.getElementById("letter-modal").classList.add("hidden");
-  });
-  document.getElementById("done-reading-btn").addEventListener("click", () => {
-    document.getElementById("letter-modal").classList.add("hidden");
-    document.getElementById("letter-code-input").focus();
-  });
-
-  function attemptLetterUnlock() {
-    const input = document.getElementById("letter-code-input");
-    const err = document.getElementById("letter-error");
-
-    if (input.value.trim().toUpperCase() === letterCfg.keycode.trim().toUpperCase()) {
-      state.postLetterUnlocked = true;
-      saveState();
-      updateLetterCardUI();
-      loadVideoIntoTheater("EPILOGUE", letterCfg.videoTitle, "Unlocked after reading the letter", letterCfg.videoSrc, "card-letter", true);
-      launchFireworks(8000);
-    } else {
-      err.textContent = "Incorrect keycode — check the end of your letter.";
-      const card = document.getElementById("card-letter");
-      card.classList.remove("shake");
-      void card.offsetWidth;
-      card.classList.add("shake");
-    }
-  }
-
-  document.getElementById("letter-unlock-btn").addEventListener("click", attemptLetterUnlock);
-  document.getElementById("letter-code-input").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") attemptLetterUnlock();
-  });
-
-  document.getElementById("watch-post-letter-btn").addEventListener("click", () => {
-    loadVideoIntoTheater("EPILOGUE", letterCfg.videoTitle, "", letterCfg.videoSrc, "card-letter", true);
-  });
-
-  function updateProgressUI() {
-    const total = SITE_CONFIG.gifts.length + 1;
-    const count = state.unlockedGifts.length + (state.postLetterUnlocked ? 1 : 0);
-    document.getElementById("progress-counter").textContent = `${count} / ${total} Unlocked`;
-  }
-
-  document.getElementById("reset-progress-btn").addEventListener("click", () => {
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
-  });
-
-  // --- 6. TWILIGHT CRIMSON, PLUM & SAPPHIRE FIREWORKS ---
+  // --- 8. TWILIGHT CRIMSON, PLUM & SAPPHIRE FIREWORKS ---
   function launchFireworks(durationMs = 8000) {
     const canvas = document.getElementById("fireworks-canvas");
     const ctx = canvas.getContext("2d");
@@ -602,6 +683,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Boot
+  initLanternCanvas();
+  renderSavedReplyUI();
+  renderSkyArchive();
   loadRoadmap();
-  renderGiftCards();
 });

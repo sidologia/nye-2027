@@ -12,6 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 </head>
 <body>
+  <canvas id="lanterns-canvas"></canvas>
   <canvas id="fireworks-canvas"></canvas>
   <div class="twilight-wash wash-midnight"></div>
   <div class="twilight-wash wash-plum"></div>
@@ -22,8 +23,8 @@
     <div class="brand">2026 <em>&amp;</em> 2027</div>
     <nav class="view-tabs">
       <button id="tab-roadmap" class="tab-btn active">Our 2026 Archive</button>
-      <button id="tab-gifts" class="tab-btn">
-        <span id="gifts-lock-icon">🔒</span> Midnight Keepsakes
+      <button id="tab-letter" class="tab-btn">
+        <span id="letter-lock-icon">🔒</span> 2027 Letter &amp; Wishes
       </button>
     </nav>
     <div class="countdown-pill" id="countdown-pill">
@@ -32,7 +33,7 @@
     </div>
   </header>
 
-  <!-- VIEW 1: CURATED FILM PRINT ROADMAP -->
+  <!-- VIEW 1: CURATED 7-PHOTO FILM PRINT ROADMAP -->
   <main id="roadmap-view" class="view active">
     <section class="hero reveal-on-scroll">
       <p class="eyebrow">SEPTEMBER 26 — DECEMBER 31, 2026</p>
@@ -47,71 +48,107 @@
     <section class="roadmap-footer reveal-on-scroll">
       <div class="finish-card glass-card">
         <p class="card-kicker">CHAPTER TWO</p>
-        <h2>Ready for Midnight?</h2>
-        <p>When the clock strikes <strong>12:00 AM</strong>, your New Year's gifts and video notes unlock.</p>
-        <button id="enter-gifts-btn" class="primary-btn">
-          Enter Midnight Keepsakes →
+        <h2>A Letter Waiting at Midnight</h2>
+        <p>When the clock strikes <strong>12:00 AM</strong>, open your New Year's letter, write one back, and release a wish into 2027.</p>
+        <button id="enter-letter-btn" class="primary-btn">
+          Open 2027 Letter &amp; Wishes →
         </button>
       </div>
     </section>
   </main>
 
-  <!-- VIEW 2: GIFTS & VIDEO THEATER -->
-  <main id="gifts-view" class="view">
-    <div class="theater-layout">
-      <!-- Left: Widescreen Video Stage -->
-      <section class="theater-stage glass-card">
-        <div class="video-wrapper">
-          <video id="main-player" controls playsinline preload="metadata"></video>
-        </div>
-        <div class="now-playing-info">
-          <span class="badge" id="player-badge">PROLOGUE</span>
-          <h2 id="player-title">Happy 2027 — Start Here</h2>
-          <p id="player-subtitle">Watch this first to see how tonight unfolds.</p>
-        </div>
-      </section>
+  <!-- VIEW 2: DIGITAL LETTER, REPLY LETTER & WISH LANTERN -->
+  <main id="letter-view" class="view">
+    <!-- 1. Siraje's Digital Letter -->
+    <article class="stationery-card glass-card">
+      <p class="card-kicker" id="letter-eyebrow">TANGIER • JANUARY 1, 2027</p>
+      <h1 id="letter-title">A Letter for 2027</h1>
+      <div class="editorial-divider"><span>✦</span></div>
+      <p class="letter-salutation" id="letter-salutation">Dear Aya,</p>
+      <div class="letter-content" id="letter-body"></div>
+      <p class="letter-signoff" id="letter-signoff"></p>
+    </article>
 
-      <!-- Right: Sequential Keycode Unlocks -->
-      <aside class="quest-sidebar">
-        <div class="sidebar-header">
-          <h3>Your Keepsake Guide</h3>
-          <span id="progress-counter">0 / 5 Unlocked</span>
-        </div>
+    <!-- 2. Aya's Reply Letter & 2027 Wish Lantern -->
+    <section class="response-section">
+      <div class="response-header">
+        <p class="eyebrow">YOUR TURN</p>
+        <h2>Leave Words for 2027</h2>
+        <p class="subtitle">Write a letter back to me or light a wish lantern for the year ahead—both will be sent directly to me to keep.</p>
+      </div>
 
-        <!-- Intro Card -->
-        <div class="quest-card glass-card unlocked active-card" id="card-intro">
-          <div class="card-top">
-            <span class="step-num">Prologue</span>
-            <span class="status-tag">Unlocked</span>
+      <div class="response-grid">
+        <!-- Left: Write Back a Letter -->
+        <div class="response-card glass-card">
+          <div class="response-card-top">
+            <span class="step-num">✉ WRITE BACK</span>
+            <span id="reply-saved-badge" class="saved-badge hidden">Sent</span>
           </div>
-          <h4>The Explanation</h4>
-          <p>Watch the opening note to begin.</p>
-          <button class="watch-btn" data-type="intro">▶ Play Opening Video</button>
-        </div>
+          <h3 id="reply-card-heading">Write a Letter Back</h3>
+          <p class="response-hint">Anything on your mind as we start 2027 together.</p>
 
-        <!-- Gifts 1-4 Container -->
-        <div id="gifts-list"></div>
-
-        <!-- Letter + Post-Letter Video Card -->
-        <div class="quest-card glass-card letter-card" id="card-letter">
-          <div class="card-top">
-            <span class="step-num">Epilogue</span>
-            <span class="status-tag" id="letter-status">Locked</span>
-          </div>
-          <h4 id="letter-heading">A Letter for 2027</h4>
-          <button id="read-letter-btn" class="secondary-btn hidden">✉ Unfold Your Letter</button>
-          <div id="letter-unlock-area" class="unlock-form">
-            <p class="hint-text" id="post-letter-prompt"></p>
-            <div class="input-row">
-              <input type="text" id="letter-code-input" placeholder="Enter letter keycode..." autocomplete="off" />
-              <button id="letter-unlock-btn" class="unlock-btn">Unlock</button>
+          <form id="reply-form">
+            <textarea
+              id="reply-input"
+              rows="7"
+              maxlength="4000"
+              placeholder="Dear Siraje,&#10;&#10;As 2027 begins..."
+            ></textarea>
+            <div class="field-meta">
+              <span id="reply-char-count">0 / 4000</span>
+              <span id="reply-status" class="status-feedback"></span>
             </div>
-            <span class="error-msg" id="letter-error"></span>
+            <button type="submit" id="send-reply-btn" class="primary-btn full-btn">
+              Send Letter Back ✉
+            </button>
+          </form>
+
+          <!-- Confirmation shown after sending -->
+          <div id="reply-sent-box" class="sent-confirmation hidden">
+            <p class="sent-label">Your letter has been sent:</p>
+            <blockquote id="sent-reply-preview" class="sent-quote"></blockquote>
+            <button type="button" id="write-another-reply-btn" class="secondary-btn">
+              Write Another Note
+            </button>
           </div>
-          <button id="watch-post-letter-btn" class="watch-btn hidden">▶ Watch Final Note</button>
         </div>
-      </aside>
-    </div>
+
+        <!-- Right: Light a 2027 Wish Lantern -->
+        <div class="response-card glass-card lantern-panel">
+          <div class="response-card-top">
+            <span class="step-num">✦ WISH LANTERN</span>
+            <span id="lantern-count-badge" class="saved-badge hidden">0 Lit</span>
+          </div>
+          <h3>Release a Wish Into 2027</h3>
+          <p class="response-hint">Write one wish or dream for this year—light it to send it into tonight's sky and straight to me.</p>
+
+          <div id="lantern-composer">
+            <div class="lantern-preview-emblem">
+              <div class="lantern-flame-core"></div>
+            </div>
+            <textarea
+              id="wish-input"
+              rows="4"
+              maxlength="320"
+              placeholder="In 2027, I wish for..."
+            ></textarea>
+            <div class="field-meta">
+              <span id="wish-char-count">0 / 320</span>
+              <span id="wish-status" class="status-feedback"></span>
+            </div>
+            <button type="button" id="release-lantern-btn" class="primary-btn full-btn">
+              Light &amp; Release Lantern ✦
+            </button>
+          </div>
+
+          <!-- Released Lantern Archive -->
+          <div id="sky-archive-box" class="sky-archive hidden">
+            <p class="sky-archive-title">YOUR LANTERNS IN TONIGHT'S SKY</p>
+            <div id="sky-lantern-list" class="sky-lantern-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Midnight Time-Lock Modal (Shown before 12:00 AM) -->
@@ -119,20 +156,9 @@
     <div class="modal-box glass-card">
       <div class="lock-icon">✦</div>
       <h2>Not Quite Midnight</h2>
-      <p>Your keepsakes and video notes unlock at <strong>12:00 AM</strong> as 2027 begins.</p>
+      <p>Your 2027 letter unlocks at <strong>12:00 AM</strong> as the new year begins.</p>
       <div class="modal-countdown" id="modal-timer">--:--:--</div>
       <button id="close-modal-btn" class="secondary-btn">Return to Our 2026 Archive</button>
-    </div>
-  </div>
-
-  <!-- Letter Reading Modal -->
-  <div id="letter-modal" class="modal hidden">
-    <div class="modal-box glass-card letter-paper">
-      <button id="close-letter-modal" class="close-x">✕</button>
-      <p class="card-kicker">TANGIER • NEW YEAR'S EVE</p>
-      <h2 id="modal-letter-title"></h2>
-      <div id="modal-letter-body" class="letter-body"></div>
-      <button id="done-reading-btn" class="primary-btn">I've Read It — Enter Keycode →</button>
     </div>
   </div>
 
@@ -185,7 +211,6 @@
 
   <footer class="site-footer">
     <span>Curated for Aya • Tangier 2026–2027</span>
-    <button id="reset-progress-btn" class="text-link">Reset Unlocks</button>
   </footer>
 
   <script src="config.js"></script>
