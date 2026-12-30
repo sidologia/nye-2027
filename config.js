@@ -36,7 +36,7 @@ const SITE_CONFIG = {
     },
     {
       file: "IMG_5081.jpg",
-      caption: "The day we played with our first ''adopted'' dog",
+      caption: "",
       backNote: "",
       fallbackDate: "2026-11-24"
     },
@@ -68,7 +68,7 @@ const SITE_CONFIG = {
 
   // 5. Your Digital New Year's Eve Letter (Unlocked at the end of the roadmap at 12:00 AM)
   letter: {
-    eyebrow: "TANGIER • JANUARY 1, 2027",
+    eyebrow: "JANUARY 1, 2027",
     title: "A Letter for 2027",
     salutation: "To my one and only.",
     body: `As 2026 wraps up, I want to make you this letter that cant even express a fraction of my appreciation.
@@ -83,8 +83,7 @@ Our first kiss was ethereal, something out of this world, I still remember the i
 
 These months had downs as well, and I acknowledge them proudly as I personally believe that if we hadn’t argued or fought or had conversations, then we wouldn’t have grown as much as we did, so I’m grateful for the lows as well, as they have shaped our relationship and who we are now and im super glad that we never gave up on each other, as crazy as this might sound im so lucky to have someone who I can argue with, because that means we love eachother to the point where we both want the other to improve.
 
-To conclude this short yet meaningful letter. I want to say that I am looking forward to spend not only this year, but the rest of my life with you Aya. You mean to me more than you can ever imagine and more than I can ever express and I hope that I can show you even a fraction of the love I feel for you sweetheart, you really are my other half and I’ll forever fight for us. Mwah elik.`,
+To conclude this short yet meaningful letter. I want to say that I am looking forward to spend not only this year, but the rest of my life with you Aya. You mean to me more than you can ever imagine and more than I can ever express and I hope that I can show you even a fraction of the love I feel for you sweetheart, you really are my other half and I’ll forever fight for us.`,
     signOff: "With love.\nYours truly, Siraje."
-  },
   }
 };
