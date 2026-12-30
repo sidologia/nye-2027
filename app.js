@@ -296,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function getLunarInfo(dateMs) {
       const daysSince = (dateMs - KNOWN_NEW_MOON_MS) / 86400000;
       const normalized = ((daysSince % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH;
-      const fraction = normalized / SYNODIC_MONTH; // 0 = New, 0.25 = First Qtr, 0.5 = Full, 0.75 = Last Qtr
+      const fraction = normalized / SYNODIC_MONTH;
       const illumination = 0.5 * (1 - Math.cos(2 * Math.PI * fraction));
 
       let name = "Full Moon";
@@ -323,7 +323,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const illum = 0.5 * (1 - Math.cos(2 * Math.PI * phase));
 
-      // Ambient twilight lunar halo proportional to illumination
       const halo = ctx.createRadialGradient(cx, cy, r * 0.75, cx, cy, r * 1.55);
       halo.addColorStop(0, `rgba(244, 239, 234, ${0.12 + illum * 0.24})`);
       halo.addColorStop(0.55, `rgba(245, 185, 113, ${0.04 + illum * 0.1})`);
@@ -333,17 +332,14 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.arc(cx, cy, r * 1.55, 0, Math.PI * 2);
       ctx.fill();
 
-      // Clip to lunar disc
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.clip();
 
-      // Dark earthshine base
       ctx.fillStyle = "#161224";
       ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
 
-      // Lit lunar surface gradient
       const surfaceGrad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r * 1.15);
       surfaceGrad.addColorStop(0, "#FFFDF9");
       surfaceGrad.addColorStop(0.65, "#F4EFEA");
@@ -356,18 +352,15 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.fillStyle = surfaceGrad;
       ctx.beginPath();
       if (isWaxing) {
-        // Right semicircle lit (Northern Hemisphere / Tangier)
         ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false);
         ctx.ellipse(cx, cy, terminatorRx, r, 0, Math.PI / 2, -Math.PI / 2, !isGibbous);
       } else {
-        // Left semicircle lit
         ctx.arc(cx, cy, r, Math.PI / 2, -Math.PI / 2, false);
         ctx.ellipse(cx, cy, terminatorRx, r, 0, -Math.PI / 2, Math.PI / 2, !isGibbous);
       }
       ctx.closePath();
       ctx.fill();
 
-      // Subtle lunar seas (mare) texture clipped over the lit surface
       ctx.globalCompositeOperation = "multiply";
       ctx.fillStyle = "rgba(182, 170, 162, 0.24)";
       const craters = [
@@ -385,7 +378,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       ctx.restore();
 
-      // Delicate outer rim
       ctx.strokeStyle = "rgba(244, 239, 234, 0.26)";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -394,7 +386,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function animateMoon() {
-      // Shortest circular interpolation so shadow glides smoothly between dates
       const delta = ((targetPhase - currentPhase + 1.5) % 1) - 0.5;
       if (Math.abs(delta) > 0.0005) {
         currentPhase = (currentPhase + delta * 0.1 + 1) % 1;
@@ -422,7 +413,6 @@ document.addEventListener("DOMContentLoaded", () => {
       shiftTimeout = setTimeout(() => dockEl.classList.remove("is-shifting"), 450);
     }
 
-    // Initialize to first photo's fallback date (September 26, 2026)
     const initialPhoto = SITE_CONFIG.selectedPhotos?.[0];
     const initialMs = initialPhoto?.fallbackDate
       ? new Date(initialPhoto.fallbackDate).getTime()
@@ -438,7 +428,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return { setDate };
   })();
 
-  // Track which roadmap photo (or midnight milestone) is closest to screen center
   function syncMoonToScroll() {
     const roadmapView = document.getElementById("roadmap-view");
     if (!roadmapView.classList.contains("active")) return;
@@ -475,7 +464,6 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("scroll", syncMoonToScroll, { passive: true });
   window.addEventListener("resize", syncMoonToScroll, { passive: true });
 
-  // Attach January 1, 2027 midnight milestone to the bottom Chapter Two card
   const midnightMilestoneEl = document.getElementById("roadmap-midnight-milestone");
   if (midnightMilestoneEl) {
     midnightMilestoneEl.dataset.moonTimestamp = String(midnightTimestamp);
@@ -523,7 +511,6 @@ document.addEventListener("DOMContentLoaded", () => {
       timerEl.textContent = "Happy New Year 2027 ✦";
       lockIcon.textContent = "✦";
 
-      // Triggers live at 00:00:00 AND immediately if she opens the site after 12:00 AM
       if (!midnightCelebrated) {
         midnightCelebrated = true;
         launchFireworks(16000);
@@ -550,7 +537,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(updateTimers, 1000);
   updateTimers();
 
-  // Midnight Toast Overlay Actions
   const midnightToastModal = document.getElementById("midnight-toast-modal");
   document.getElementById("toast-open-letter-btn").addEventListener("click", () => {
     midnightToastModal.classList.add("hidden");
@@ -869,7 +855,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("letter-salutation").textContent = letterCfg.salutation;
   document.getElementById("letter-signoff").textContent = letterCfg.signOff;
 
-  // Build paragraph segments for the Ink-Fade reveal
   const letterBodyEl = document.getElementById("letter-body");
   letterBodyEl.innerHTML = "";
   const paragraphs = letterCfg.body
@@ -887,6 +872,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const envelopeStage = document.getElementById("envelope-wrapper");
   const waxSealBtn = document.getElementById("wax-seal-btn");
   const stationeryCard = document.getElementById("stationery-card");
+  const saveLetterCardBtn = document.getElementById("save-letter-card-btn");
   const resealBtn = document.getElementById("reseal-letter-btn");
   const inkSkipHint = document.getElementById("ink-skip-hint");
   let isBreakingSeal = false;
@@ -927,7 +913,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   stationeryCard.addEventListener("click", (e) => {
-    if (e.target === resealBtn) return;
+    if (e.target.closest(".stationery-actions")) return;
     revealAllInkImmediately();
   });
 
@@ -1007,7 +993,6 @@ document.addEventListener("DOMContentLoaded", () => {
     waxSealBtn.classList.add("is-cracking");
     AmbientSound.playSealChime();
 
-    // Send a silent one-time alert to Siraje's inbox when Aya breaks the seal
     if (!state.sealAlertSent) {
       state.sealAlertSent = true;
       saveState();
@@ -1052,6 +1037,332 @@ document.addEventListener("DOMContentLoaded", () => {
     saveState();
     syncEnvelopeState();
   });
+
+  // --- 5B. SAVE LETTER KEEPSAKE CARD TO CAMERA ROLL / PNG ---
+  function wrapCanvasParagraphs(ctx, text, maxWidth) {
+    const rawBlocks = text.split(/\n{2,}/);
+    const wrappedBlocks = [];
+
+    rawBlocks.forEach((block) => {
+      const lines = [];
+      const manualLines = block.split("\n");
+
+      manualLines.forEach((manualLine) => {
+        const words = manualLine.trim().split(/\s+/).filter(Boolean);
+        if (!words.length) {
+          lines.push("");
+          return;
+        }
+        let current = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const candidate = `${current} ${words[i]}`;
+          if (ctx.measureText(candidate).width <= maxWidth) {
+            current = candidate;
+          } else {
+            lines.push(current);
+            current = words[i];
+          }
+        }
+        lines.push(current);
+      });
+
+      wrappedBlocks.push(lines);
+    });
+
+    return wrappedBlocks;
+  }
+
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  async function renderLetterKeepsakeBlob() {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    const W = 1080;
+    const outerPad = 64;
+    const cardX = outerPad;
+    const cardW = W - outerPad * 2;
+    const innerPadX = 88;
+    const contentW = cardW - innerPadX * 2;
+
+    const measureCanvas = document.createElement("canvas");
+    const mCtx = measureCanvas.getContext("2d");
+
+    mCtx.font = "600 54px 'Cormorant Garamond', Georgia, serif";
+    const titleLines = wrapCanvasParagraphs(mCtx, letterCfg.title, contentW).flat();
+
+    mCtx.font = "400 33px 'Cormorant Garamond', Georgia, serif";
+    const bodyBlocks = wrapCanvasParagraphs(mCtx, letterCfg.body, contentW);
+
+    const signoffLines = letterCfg.signOff
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    const titleLineH = 64;
+    const bodyLineH = 50;
+    const paraGap = 28;
+    const signoffLineH = 48;
+
+    const totalBodyLines = bodyBlocks.reduce((sum, lines) => sum + lines.length, 0);
+    const bodyHeight =
+      totalBodyLines * bodyLineH + Math.max(0, bodyBlocks.length - 1) * paraGap;
+
+    const calculatedCardH =
+      115 + // top seal & spacing
+      46 + // eyebrow
+      titleLines.length * titleLineH +
+      64 + // editorial divider
+      68 + // salutation
+      42 + // top rule padding
+      bodyHeight +
+      46 + // bottom rule padding
+      signoffLines.length * signoffLineH +
+      115; // bottom emblem & padding
+
+    const cardH = Math.max(1320, calculatedCardH);
+    const H = cardH + outerPad * 2;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    // 1. Midnight Blue Base & Twilight Ambient Washes
+    ctx.fillStyle = "#0B0E17";
+    ctx.fillRect(0, 0, W, H);
+
+    const topGlow = ctx.createRadialGradient(180, 180, 20, 180, 180, 620);
+    topGlow.addColorStop(0, "rgba(38, 60, 122, 0.45)");
+    topGlow.addColorStop(1, "rgba(11, 14, 23, 0)");
+    ctx.fillStyle = topGlow;
+    ctx.fillRect(0, 0, W, H);
+
+    const midGlow = ctx.createRadialGradient(W - 140, H * 0.46, 20, W - 140, H * 0.46, 580);
+    midGlow.addColorStop(0, "rgba(98, 48, 138, 0.34)");
+    midGlow.addColorStop(1, "rgba(11, 14, 23, 0)");
+    ctx.fillStyle = midGlow;
+    ctx.fillRect(0, 0, W, H);
+
+    const lowGlow = ctx.createRadialGradient(260, H - 220, 20, 260, H - 220, 560);
+    lowGlow.addColorStop(0, "rgba(166, 28, 60, 0.28)");
+    lowGlow.addColorStop(1, "rgba(11, 14, 23, 0)");
+    ctx.fillStyle = lowGlow;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Velvet-Plum Stationery Card
+    const cardY = outerPad;
+    const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
+    cardGrad.addColorStop(0, "rgba(34, 24, 48, 0.94)");
+    cardGrad.addColorStop(1, "rgba(21, 15, 32, 0.97)");
+
+    ctx.save();
+    ctx.shadowColor = "rgba(4, 6, 14, 0.72)";
+    ctx.shadowBlur = 45;
+    ctx.shadowOffsetY = 18;
+    drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, 32);
+    ctx.fillStyle = cardGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Outer & inner hairline frames
+    drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, 32);
+    ctx.strokeStyle = "rgba(186, 148, 230, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    drawRoundedRectPath(ctx, cardX + 18, cardY + 18, cardW - 36, cardH - 36, 22);
+    ctx.strokeStyle = "rgba(166, 28, 60, 0.34)";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+
+    // 3. Top Crimson Wax Crest
+    const centerX = W / 2;
+    let cursorY = cardY + 86;
+
+    const sealGrad = ctx.createRadialGradient(centerX - 10, cursorY - 10, 4, centerX, cursorY, 34);
+    sealGrad.addColorStop(0, "#D12C53");
+    sealGrad.addColorStop(0.65, "#A61C3C");
+    sealGrad.addColorStop(1, "#680E23");
+
+    ctx.beginPath();
+    ctx.arc(centerX, cursorY, 32, 0, Math.PI * 2);
+    ctx.fillStyle = sealGrad;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(centerX, cursorY, 24, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(244, 239, 234, 0.35)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#F4EFEA";
+    ctx.font = "700 15px 'Cormorant Garamond', Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("2027", centerX, cursorY + 1);
+
+    // 4. Eyebrow & Title
+    cursorY += 68;
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#C42449";
+    ctx.font = "600 16px 'Plus Jakarta Sans', sans-serif";
+    const spacedEyebrow = letterCfg.eyebrow.toUpperCase().split("").join(" ");
+    ctx.fillText(spacedEyebrow, centerX, cursorY);
+
+    cursorY += 58;
+    ctx.fillStyle = "#F4EFEA";
+    ctx.font = "600 54px 'Cormorant Garamond', Georgia, serif";
+    titleLines.forEach((line) => {
+      ctx.fillText(line, centerX, cursorY);
+      cursorY += titleLineH;
+    });
+
+    // 5. Editorial Divider
+    cursorY += 6;
+    ctx.strokeStyle = "rgba(186, 148, 230, 0.38)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(centerX - 135, cursorY - 6);
+    ctx.lineTo(centerX - 24, cursorY - 6);
+    ctx.moveTo(centerX + 24, cursorY - 6);
+    ctx.lineTo(centerX + 135, cursorY - 6);
+    ctx.stroke();
+
+    ctx.fillStyle = "#C42449";
+    ctx.font = "600 18px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillText("✦", centerX, cursorY);
+
+    // 6. Salutation
+    const leftX = cardX + innerPadX;
+    const rightX = cardX + cardW - innerPadX;
+    cursorY += 66;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#F4EFEA";
+    ctx.font = "italic 600 37px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillText(letterCfg.salutation, leftX, cursorY);
+
+    // Top Rule
+    cursorY += 32;
+    ctx.strokeStyle = "rgba(168, 128, 214, 0.28)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(leftX, cursorY);
+    ctx.lineTo(rightX, cursorY);
+    ctx.stroke();
+
+    // 7. Letter Body Paragraphs
+    cursorY += 52;
+    ctx.fillStyle = "rgba(244, 239, 234, 0.96)";
+    ctx.font = "400 33px 'Cormorant Garamond', Georgia, serif";
+
+    bodyBlocks.forEach((lines, bIdx) => {
+      lines.forEach((line) => {
+        if (line) {
+          ctx.fillText(line, leftX, cursorY);
+        }
+        cursorY += bodyLineH;
+      });
+      if (bIdx < bodyBlocks.length - 1) {
+        cursorY += paraGap;
+      }
+    });
+
+    // Bottom Rule
+    cursorY += 6;
+    ctx.strokeStyle = "rgba(168, 128, 214, 0.28)";
+    ctx.beginPath();
+    ctx.moveTo(leftX, cursorY);
+    ctx.lineTo(rightX, cursorY);
+    ctx.stroke();
+
+    // 8. Sign-Off
+    cursorY += 54;
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#D9385E";
+    ctx.font = "italic 600 36px 'Cormorant Garamond', Georgia, serif";
+    signoffLines.forEach((line) => {
+      ctx.fillText(line, rightX, cursorY);
+      cursorY += signoffLineH;
+    });
+
+    // 9. Keepsake Footer Stamp
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(244, 239, 234, 0.45)";
+    ctx.font = "600 14px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText("2026 & 2027  •  TANGIER KEEPSAKE", centerX, cardY + cardH - 42);
+
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), "image/png");
+    });
+  }
+
+  saveLetterCardBtn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (saveLetterCardBtn.disabled) return;
+
+    saveLetterCardBtn.disabled = true;
+    saveLetterCardBtn.textContent = "Rendering...";
+
+    try {
+      const blob = await renderLetterKeepsakeBlob();
+      if (!blob) throw new Error("Could not generate image blob");
+
+      const filename = "2027-Letter-For-Aya.png";
+      const file = new File([blob], filename, { type: "image/png" });
+      const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+      if (isMobileDevice && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: letterCfg.title || "A Letter for 2027"
+          });
+        } catch (shareErr) {
+          if (shareErr.name !== "AbortError") {
+            triggerBlobDownload(blob, filename);
+          }
+        }
+      } else {
+        triggerBlobDownload(blob, filename);
+      }
+
+      AmbientSound.playLanternChime();
+      saveLetterCardBtn.textContent = "Saved ✦";
+    } catch (err) {
+      console.warn("Save card failed:", err);
+      saveLetterCardBtn.textContent = "↓ Save Card";
+    } finally {
+      setTimeout(() => {
+        saveLetterCardBtn.disabled = false;
+        saveLetterCardBtn.textContent = "↓ Save Card";
+      }, 2200);
+    }
+  });
+
+  function triggerBlobDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
 
   // --- 6. AYA'S REPLY LETTER CONTROLLER ---
   const replyForm = document.getElementById("reply-form");

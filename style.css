@@ -774,12 +774,12 @@ body {
   50% { opacity: 1; }
 }
 
-/* VIEW 2B: DIGITAL LETTER STATIONERY & INK-FADE REVEAL */
+/* VIEW 2B: DIGITAL LETTER STATIONERY, INK-FADE REVEAL & SAVE CARD ACTIONS */
 .stationery-card {
   max-width: 740px;
   margin: 1.5rem auto 4rem;
   border-radius: 22px;
-  padding: 3.5rem 3.25rem;
+  padding: 3.75rem 3.25rem 3.25rem;
   border-color: var(--border-purple-strong);
   position: relative;
   cursor: pointer;
@@ -800,25 +800,43 @@ body {
   }
 }
 
-.reseal-btn {
+.stationery-actions {
   position: absolute;
-  top: 1.25rem;
-  right: 1.35rem;
-  background: rgba(11, 14, 23, 0.55);
+  top: 1.2rem;
+  right: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 3;
+}
+
+.stationery-pill-btn {
+  background: rgba(11, 14, 23, 0.58);
   border: 1px solid var(--border-purple);
   color: var(--cream-muted);
-  padding: 0.35rem 0.75rem;
+  padding: 0.38rem 0.8rem;
   border-radius: 999px;
   font-size: 0.74rem;
+  font-weight: 500;
   letter-spacing: 0.04em;
   cursor: pointer;
   transition: all 0.25s ease;
-  z-index: 3;
 }
-.reseal-btn:hover {
+
+.stationery-pill-btn:hover {
   color: var(--cream);
   border-color: var(--crimson-bright);
-  background: rgba(166, 28, 60, 0.22);
+  background: rgba(166, 28, 60, 0.24);
+}
+
+.save-card-btn {
+  border-color: rgba(196, 36, 73, 0.45);
+  color: var(--cream);
+}
+
+.save-card-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .stationery-card .card-kicker {
@@ -1530,7 +1548,11 @@ body {
     height: 100px;
   }
   .stationery-card {
-    padding: 2.5rem 1.5rem;
+    padding: 3.4rem 1.5rem 2.5rem;
+  }
+  .stationery-actions {
+    top: 1rem;
+    right: 1rem;
   }
   .midnight-toast-card {
     padding: 2.25rem 1.5rem;
